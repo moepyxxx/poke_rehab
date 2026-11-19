@@ -46,9 +46,6 @@ export class Renderer {
       return;
     }
 
-    // 以下一旦rightだった場合で考える
-    // TODO: 他向きの場合も考える
-
     if (field.change && this.animationStartTime === null) {
       this.animationStartTime = timestamp;
     }
@@ -121,10 +118,40 @@ export class Renderer {
         }
         break;
       case "below":
-        // TODO: impl
+        for (
+          let xi = field.xPoint;
+          xi < field.xPoint + VISIBLE_FIELD_TILE_SIZE_PER_CANVAS;
+          xi++
+        ) {
+          added.push(
+            ...field.objects.filter(
+              (obj) => obj.yPoint === field.yPoint - 1 && obj.xPoint === xi,
+            ),
+          );
+          translate[1] =
+            (this.canvas.height / VISIBLE_FIELD_TILE_SIZE_PER_CANVAS) *
+            (1 - progress);
+        }
         break;
       case "above":
-        // TODO: impl
+        for (
+          let xi = field.xPoint;
+          xi < field.xPoint + VISIBLE_FIELD_TILE_SIZE_PER_CANVAS;
+          xi++
+        ) {
+          added.push(
+            ...field.objects.filter(
+              (obj) =>
+                obj.yPoint ===
+                  field.yPoint + VISIBLE_FIELD_TILE_SIZE_PER_CANVAS &&
+                obj.xPoint === xi,
+            ),
+          );
+          translate[1] = -(
+            (this.canvas.height / VISIBLE_FIELD_TILE_SIZE_PER_CANVAS) *
+            (1 - progress)
+          );
+        }
         break;
     }
 
