@@ -2,12 +2,9 @@ import { VISIBLE_FIELD_TILE_SIZE_PER_CANVAS } from "./constants/field_tile";
 import type { Field, FieldObject } from "./field";
 import type { Hero } from "./human";
 
-export class Renderer {
+abstract class Renderer {
   ctx: CanvasRenderingContext2D;
   canvas: HTMLCanvasElement;
-
-  animationSpeed: number = 5;
-  animationStartTime: number | null = null;
 
   constructor(canvas: HTMLCanvasElement, ctx: CanvasRenderingContext2D) {
     this.canvas = canvas;
@@ -17,36 +14,51 @@ export class Renderer {
   init() {
     this.ctx.clearRect(0, 0, this.canvas.width, this.canvas.height);
   }
+}
 
-  drawField(field: Field, timestamp: number) {
+export class FieldRenderer extends Renderer {
+  animationSpeed: number = 5;
+  animationStartTime: number | null = null;
+  field: Field;
+
+  constructor(
+    canvas: HTMLCanvasElement,
+    ctx: CanvasRenderingContext2D,
+    field: Field,
+  ) {
+    super(canvas, ctx);
+    this.field = field;
+  }
+
+  draw(timestamp: number) {
     const visibleObjects = [];
 
     for (
-      let xi = field.xPoint;
-      xi < field.xPoint + VISIBLE_FIELD_TILE_SIZE_PER_CANVAS;
+      let xi = this.field.xPoint;
+      xi < this.field.xPoint + VISIBLE_FIELD_TILE_SIZE_PER_CANVAS;
       xi++
     ) {
       for (
-        let yi = field.yPoint;
-        yi < field.yPoint + VISIBLE_FIELD_TILE_SIZE_PER_CANVAS;
+        let yi = this.field.yPoint;
+        yi < this.field.yPoint + VISIBLE_FIELD_TILE_SIZE_PER_CANVAS;
         yi++
       ) {
         visibleObjects.push(
-          ...field.objects.filter(
+          ...this.field.objects.filter(
             (obj) => obj.xPoint === xi && obj.yPoint === yi,
           ),
         );
       }
     }
 
-    if (field.change === null) {
-      this.drawFieldObjects(field, visibleObjects);
-      field.markChangeAsDone();
+    if (this.field.change === null) {
+      this.drawFieldObjects(visibleObjects);
+      this.field.markChangeAsDone();
       this.animationStartTime = null;
       return;
     }
 
-    if (field.change && this.animationStartTime === null) {
+    if (this.field.change && this.animationStartTime === null) {
       this.animationStartTime = timestamp;
     }
 
@@ -58,38 +70,38 @@ export class Renderer {
     const progress = elapsed / this.animationSpeed / 100;
 
     if (progress > 1) {
-      this.drawFieldWithoutAnimation(field, visibleObjects);
+      this.drawFieldWithoutAnimation(visibleObjects);
       return;
     }
 
-    this.drawFieldWithAnimation(field, visibleObjects, progress);
+    this.drawFieldWithAnimation(visibleObjects, progress);
   }
 
-  private drawFieldWithoutAnimation(field: Field, fieldObjects: FieldObject[]) {
+  private drawFieldWithoutAnimation(fieldObjects: FieldObject[]) {
     this.animationStartTime = null;
-    field.markChangeAsDone();
+    this.field.markChangeAsDone();
     this.ctx.save();
-    this.drawFieldObjects(field, fieldObjects);
+    this.drawFieldObjects(fieldObjects);
     this.ctx.restore();
   }
 
   private drawFieldWithAnimation(
-    field: Field,
     fieldObjects: FieldObject[],
     progress: number,
   ) {
     const added = [];
     const translate: [number, number] = [0, 0];
-    switch (field.change) {
+    switch (this.field.change) {
       case "right":
         for (
-          let yi = field.yPoint;
-          yi < field.yPoint + VISIBLE_FIELD_TILE_SIZE_PER_CANVAS;
+          let yi = this.field.yPoint;
+          yi < this.field.yPoint + VISIBLE_FIELD_TILE_SIZE_PER_CANVAS;
           yi++
         ) {
           added.push(
-            ...field.objects.filter(
-              (obj) => obj.xPoint === field.xPoint - 1 && obj.yPoint === yi,
+            ...this.field.objects.filter(
+              (obj) =>
+                obj.xPoint === this.field.xPoint - 1 && obj.yPoint === yi,
             ),
           );
           translate[0] =
@@ -99,15 +111,15 @@ export class Renderer {
         break;
       case "left":
         for (
-          let yi = field.yPoint;
-          yi < field.yPoint + VISIBLE_FIELD_TILE_SIZE_PER_CANVAS;
+          let yi = this.field.yPoint;
+          yi < this.field.yPoint + VISIBLE_FIELD_TILE_SIZE_PER_CANVAS;
           yi++
         ) {
           added.push(
-            ...field.objects.filter(
+            ...this.field.objects.filter(
               (obj) =>
                 obj.xPoint ===
-                  field.xPoint + VISIBLE_FIELD_TILE_SIZE_PER_CANVAS &&
+                  this.field.xPoint + VISIBLE_FIELD_TILE_SIZE_PER_CANVAS &&
                 obj.yPoint === yi,
             ),
           );
@@ -119,13 +131,14 @@ export class Renderer {
         break;
       case "below":
         for (
-          let xi = field.xPoint;
-          xi < field.xPoint + VISIBLE_FIELD_TILE_SIZE_PER_CANVAS;
+          let xi = this.field.xPoint;
+          xi < this.field.xPoint + VISIBLE_FIELD_TILE_SIZE_PER_CANVAS;
           xi++
         ) {
           added.push(
-            ...field.objects.filter(
-              (obj) => obj.yPoint === field.yPoint - 1 && obj.xPoint === xi,
+            ...this.field.objects.filter(
+              (obj) =>
+                obj.yPoint === this.field.yPoint - 1 && obj.xPoint === xi,
             ),
           );
           translate[1] =
@@ -135,15 +148,15 @@ export class Renderer {
         break;
       case "above":
         for (
-          let xi = field.xPoint;
-          xi < field.xPoint + VISIBLE_FIELD_TILE_SIZE_PER_CANVAS;
+          let xi = this.field.xPoint;
+          xi < this.field.xPoint + VISIBLE_FIELD_TILE_SIZE_PER_CANVAS;
           xi++
         ) {
           added.push(
-            ...field.objects.filter(
+            ...this.field.objects.filter(
               (obj) =>
                 obj.yPoint ===
-                  field.yPoint + VISIBLE_FIELD_TILE_SIZE_PER_CANVAS &&
+                  this.field.yPoint + VISIBLE_FIELD_TILE_SIZE_PER_CANVAS &&
                 obj.xPoint === xi,
             ),
           );
@@ -159,44 +172,18 @@ export class Renderer {
 
     this.ctx.save();
     this.ctx.translate(...translate);
-    this.drawFieldObjects(field, objects);
+    this.drawFieldObjects(objects);
     this.ctx.restore();
   }
 
-  private drawFieldObjects(field: Field, objects: FieldObject[]) {
+  private drawFieldObjects(objects: FieldObject[]) {
     objects.forEach((obj) => {
       this.drawFieldObject(
         obj,
-        this.calculateXPosition(field.xPoint),
-        this.calculateYPosition(field.yPoint),
+        this.calculateXPosition(this.field.xPoint),
+        this.calculateYPosition(this.field.yPoint),
       );
     });
-  }
-
-  drawHero(hero: Hero) {
-    let img;
-    switch (hero.direction) {
-      case "above":
-        img = hero.aboveImage;
-        break;
-      case "below":
-        img = hero.belowImage;
-        break;
-      case "left":
-        img = hero.leftImage;
-        break;
-      case "right":
-        img = hero.rightImage;
-        break;
-    }
-
-    this.ctx.drawImage(
-      img,
-      (this.canvas.width / VISIBLE_FIELD_TILE_SIZE_PER_CANVAS) * 2,
-      (this.canvas.height / VISIBLE_FIELD_TILE_SIZE_PER_CANVAS) * 2,
-      this.canvas.width / VISIBLE_FIELD_TILE_SIZE_PER_CANVAS,
-      this.canvas.height / VISIBLE_FIELD_TILE_SIZE_PER_CANVAS,
-    );
   }
 
   private drawFieldObject(
@@ -228,5 +215,67 @@ export class Renderer {
     return (
       yPosition * (this.canvas.height / VISIBLE_FIELD_TILE_SIZE_PER_CANVAS)
     );
+  }
+}
+
+class HeroRenderer extends Renderer {
+  hero: Hero;
+  constructor(
+    canvas: HTMLCanvasElement,
+    ctx: CanvasRenderingContext2D,
+    hero: Hero,
+  ) {
+    super(canvas, ctx);
+    this.hero = hero;
+  }
+
+  draw() {
+    let img;
+    switch (this.hero.direction) {
+      case "above":
+        img = this.hero.aboveImage;
+        break;
+      case "below":
+        img = this.hero.belowImage;
+        break;
+      case "left":
+        img = this.hero.leftImage;
+        break;
+      case "right":
+        img = this.hero.rightImage;
+        break;
+    }
+
+    this.ctx.drawImage(
+      img,
+      (this.canvas.width / VISIBLE_FIELD_TILE_SIZE_PER_CANVAS) * 2,
+      (this.canvas.height / VISIBLE_FIELD_TILE_SIZE_PER_CANVAS) * 2,
+      this.canvas.width / VISIBLE_FIELD_TILE_SIZE_PER_CANVAS,
+      this.canvas.height / VISIBLE_FIELD_TILE_SIZE_PER_CANVAS,
+    );
+  }
+}
+
+export class MainRenderer extends Renderer {
+  animationSpeed: number = 5;
+  animationStartTime: number | null = null;
+  heroRenderer: HeroRenderer;
+  fieldRenderer: FieldRenderer;
+
+  constructor(
+    canvas: HTMLCanvasElement,
+    ctx: CanvasRenderingContext2D,
+    hero: Hero,
+    field: Field,
+  ) {
+    super(canvas, ctx);
+    this.heroRenderer = new HeroRenderer(canvas, ctx, hero);
+    this.fieldRenderer = new FieldRenderer(canvas, ctx, field);
+  }
+
+  draw(timestamp: number) {
+    this.init();
+    this.fieldRenderer.draw(timestamp);
+    this.heroRenderer.draw();
   }
 }
