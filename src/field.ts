@@ -29,13 +29,7 @@ export class Field {
         this.yPoint -= 1;
         return;
       case "below":
-        if (
-          this.yPoint ===
-          ALL_FIELD_TILE_SIZE_PER_CANVAS -
-            VISIBLE_FIELD_TILE_SIZE_PER_CANVAS +
-            1
-        )
-          return;
+        if (this.yPoint === VISIBLE_FIELD_TILE_SIZE_PER_CANVAS - 1) return;
         this.change = "below";
         this.yPoint += 1;
         return;
@@ -45,13 +39,7 @@ export class Field {
         this.xPoint -= 1;
         return;
       case "right":
-        if (
-          this.xPoint ===
-          ALL_FIELD_TILE_SIZE_PER_CANVAS -
-            VISIBLE_FIELD_TILE_SIZE_PER_CANVAS +
-            1
-        )
-          return;
+        if (this.xPoint === VISIBLE_FIELD_TILE_SIZE_PER_CANVAS - 1) return;
         this.change = "right";
         this.xPoint += 1;
         return;
@@ -66,13 +54,16 @@ export class Field {
     const objects: FieldObject[] = [];
     for (let xi = 0; xi < ALL_FIELD_TILE_SIZE_PER_CANVAS; xi++) {
       for (let yi = 0; yi < ALL_FIELD_TILE_SIZE_PER_CANVAS; yi++) {
+        // caution: ALL_FIELD_TILE_SIZE_PER_CANVAS　と VISIBLE_FIELD_TILE_SIZE_PER_CANVAS が変わったら書き換える必要あり
         if (
           xi === 0 ||
           yi === 0 ||
           xi === 1 ||
           yi === 1 ||
           xi === ALL_FIELD_TILE_SIZE_PER_CANVAS - 1 ||
-          yi === ALL_FIELD_TILE_SIZE_PER_CANVAS - 1
+          yi === ALL_FIELD_TILE_SIZE_PER_CANVAS - 1 ||
+          xi === ALL_FIELD_TILE_SIZE_PER_CANVAS - 2 ||
+          yi === ALL_FIELD_TILE_SIZE_PER_CANVAS - 2
         ) {
           objects.push(new BaseBlack(xi, yi));
           continue;

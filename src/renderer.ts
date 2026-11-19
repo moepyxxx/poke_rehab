@@ -20,6 +20,7 @@ export class Renderer {
 
   drawField(field: Field, timestamp: number) {
     const visibleObjects = [];
+
     for (
       let xi = field.xPoint;
       xi < field.xPoint + VISIBLE_FIELD_TILE_SIZE_PER_CANVAS;
@@ -40,7 +41,6 @@ export class Renderer {
 
     if (field.change === null) {
       this.drawFieldObjects(field, visibleObjects);
-
       field.markChangeAsDone();
       this.animationStartTime = null;
       return;
