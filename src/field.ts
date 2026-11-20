@@ -3,6 +3,7 @@ import {
   VISIBLE_FIELD_TILE_SIZE_PER_CANVAS,
 } from "./constants/field_tile";
 import type { ControllerEvent } from "./controller";
+import type { Hero } from "./human";
 import type { Direction } from "./types/direction";
 
 export class Field {
@@ -12,12 +13,14 @@ export class Field {
   change: Direction | null;
   isEncountingPokemon: boolean = false;
   isEncounterPokemon: boolean = false;
+  hero: Hero;
 
-  constructor(startXPoint: number, startYPoint: number) {
+  constructor(startXPoint: number, startYPoint: number, hero: Hero) {
     this.objects = this.createObjects();
     this.xPoint = startXPoint;
     this.yPoint = startYPoint;
     this.change = null;
+    this.hero = hero;
   }
 
   checkControllerEvent(event: ControllerEvent) {
@@ -26,21 +29,37 @@ export class Field {
 
     switch (event.command) {
       case "above":
+        if (this.hero.direction !== "above") {
+          this.hero.direction = "above";
+          return;
+        }
         if (this.yPoint === 0) return;
         this.change = "above";
         this.yPoint -= 1;
         return;
       case "below":
+        if (this.hero.direction !== "below") {
+          this.hero.direction = "below";
+          return;
+        }
         if (this.yPoint === VISIBLE_FIELD_TILE_SIZE_PER_CANVAS - 1) return;
         this.change = "below";
         this.yPoint += 1;
         return;
       case "left":
+        if (this.hero.direction !== "left") {
+          this.hero.direction = "left";
+          return;
+        }
         if (this.xPoint === 0) return;
         this.change = "left";
         this.xPoint -= 1;
         return;
       case "right":
+        if (this.hero.direction !== "right") {
+          this.hero.direction = "right";
+          return;
+        }
         if (this.xPoint === VISIBLE_FIELD_TILE_SIZE_PER_CANVAS - 1) return;
         this.change = "right";
         this.xPoint += 1;

@@ -23,17 +23,20 @@ const setup = () => {
 
   const controller = new Controller();
 
-  const field = new Field(0, 0);
-  const hero = new Hero(
-    "./src/assets/human/hero/above.svg",
-    "./src/assets/human/hero/below.svg",
-    "./src/assets/human/hero/left.svg",
-    "./src/assets/human/hero/right.svg",
-    "below",
+  const field = new Field(
+    0,
+    0,
+    new Hero(
+      "./src/assets/human/hero/above.svg",
+      "./src/assets/human/hero/below.svg",
+      "./src/assets/human/hero/left.svg",
+      "./src/assets/human/hero/right.svg",
+      "below",
+    ),
   );
 
   const gameStatus = new GameStatus("expedition");
-  const renderer = new MainRenderer(canvas, ctx, hero, field, gameStatus.scene);
+  const renderer = new MainRenderer(canvas, ctx, field, gameStatus.scene);
 
   let startTime: number | null = null;
   const loop = (timestamp: number) => {
@@ -42,12 +45,8 @@ const setup = () => {
 
     if (elapsed >= INTERVAL) {
       if (controller.controllerEvent) {
-        if (hero.checkControllerEvent(controller.controllerEvent)) {
-          controller.markEventAsDone();
-        } else {
-          field.checkControllerEvent(controller.controllerEvent);
-          controller.markEventAsDone();
-        }
+        field.checkControllerEvent(controller.controllerEvent);
+        controller.markEventAsDone();
       }
       renderer.draw(timestamp);
       startTime = timestamp;

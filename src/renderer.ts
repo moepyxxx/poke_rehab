@@ -317,12 +317,11 @@ export class MainRenderer extends Renderer {
   constructor(
     canvas: HTMLCanvasElement,
     ctx: CanvasRenderingContext2D,
-    hero: Hero,
     field: Field,
     scene: Scene,
   ) {
     super(canvas, ctx);
-    this.heroRenderer = new HeroRenderer(canvas, ctx, hero);
+    this.heroRenderer = new HeroRenderer(canvas, ctx, field.hero);
     this.fieldRenderer = new FieldRenderer(canvas, ctx, field);
     this.scene = scene;
   }
