@@ -10,6 +10,8 @@ export class Field {
   xPoint: number;
   yPoint: number;
   change: Direction | null;
+  isEncountingPokemon: boolean = false;
+  isEncounterPokemon: boolean = false;
 
   constructor(startXPoint: number, startYPoint: number) {
     this.objects = this.createObjects();
@@ -18,9 +20,9 @@ export class Field {
     this.change = null;
   }
 
-  checkFieldEvent(event: ControllerEvent) {
+  checkControllerEvent(event: ControllerEvent) {
     if (event.mode === "talk") return;
-    if (this.change !== null) return;
+    if (this.change !== null || this.isEncountingPokemon) return;
 
     switch (event.command) {
       case "above":
@@ -47,7 +49,34 @@ export class Field {
   }
 
   markChangeAsDone() {
+    if (this.change === null) return;
     this.change = null;
+    this.checkFieldEvent();
+  }
+
+  markEncounterPokemonAsDone() {
+    this.isEncountingPokemon = false;
+    this.isEncounterPokemon = true;
+  }
+
+  private checkFieldEvent() {
+    if (this.isEncounterPokemon) return;
+
+    const canEncounterPokemon = this.objects
+      .filter(
+        (obj) =>
+          // caution: ALL_FIELD_TILE_SIZE_PER_CANVAS　と VISIBLE_FIELD_TILE_SIZE_PER_CANVAS が変わったら書き換える必要あり
+          obj.xPoint === this.xPoint + 2 && obj.yPoint === this.yPoint + 2,
+      )
+      .some((obj) => obj.canEncounterPokemon);
+
+    if (canEncounterPokemon) {
+      this.isEncountingPokemon = this.checkIsEncountingPokemon();
+    }
+  }
+
+  private checkIsEncountingPokemon() {
+    return Math.random() < 0.3;
   }
 
   private createObjects() {
@@ -80,18 +109,25 @@ export abstract class FieldObject {
   xPoint: number;
   yPoint: number;
   image: HTMLImageElement;
+  canEncounterPokemon: boolean;
 
-  constructor(xPoint: number, yPoint: number, src: string) {
+  constructor(
+    xPoint: number,
+    yPoint: number,
+    src: string,
+    canEncounterPokemon?: boolean,
+  ) {
     this.xPoint = xPoint;
     this.yPoint = yPoint;
     this.image = new Image();
     this.image.src = src;
+    this.canEncounterPokemon = canEncounterPokemon ?? false;
   }
 }
 
 class ItemGrass extends FieldObject {
   constructor(x: number, y: number) {
-    super(x, y, "./src/assets/item_grass.svg");
+    super(x, y, "./src/assets/item_grass.svg", true);
   }
 }
 

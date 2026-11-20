@@ -1,5 +1,6 @@
 import { VISIBLE_FIELD_TILE_SIZE_PER_CANVAS } from "./constants/field_tile";
 import type { Field, FieldObject } from "./field";
+import type { Scene } from "./gameStatus";
 import type { Hero } from "./human";
 
 abstract class Renderer {
@@ -20,6 +21,11 @@ export class FieldRenderer extends Renderer {
   animationSpeed: number = 5;
   animationStartTime: number | null = null;
   field: Field;
+
+  encounterTileNum: number = VISIBLE_FIELD_TILE_SIZE_PER_CANVAS * 5;
+  encounterTiles: [number, number][] = [];
+  encounterAnimationSpeed: number = 15;
+  encounterAnimationStartTime: number | null = null;
 
   constructor(
     canvas: HTMLCanvasElement,
@@ -52,9 +58,11 @@ export class FieldRenderer extends Renderer {
     }
 
     if (this.field.change === null) {
-      this.drawFieldObjects(visibleObjects);
-      this.field.markChangeAsDone();
-      this.animationStartTime = null;
+      this.drawFieldWithoutAnimation(visibleObjects);
+
+      if (!this.field.isEncountingPokemon) return;
+      this.drawEncountingPokemonAnimation(timestamp);
+
       return;
     }
 
@@ -75,6 +83,49 @@ export class FieldRenderer extends Renderer {
     }
 
     this.drawFieldWithAnimation(visibleObjects, progress);
+  }
+
+  private drawEncountingPokemonAnimation(timestamp: number) {
+    function shuffle<T>(items: readonly T[]): T[] {
+      const result = [...items];
+
+      for (let i = result.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [result[i], result[j]] = [result[j], result[i]];
+      }
+
+      return result;
+    }
+
+    if (!this.encounterAnimationStartTime) {
+      const range = Array.from(
+        { length: this.encounterTileNum + 1 },
+        (_, i) => i,
+      );
+      const tiles = shuffle(
+        range.flatMap((y) => range.map((x): [number, number] => [x, y])),
+      );
+      this.encounterTiles = tiles;
+      this.encounterAnimationStartTime = timestamp;
+    }
+
+    const elapsed = timestamp - this.encounterAnimationStartTime;
+    const progress = elapsed / this.encounterAnimationSpeed / 100;
+
+    if (progress > 1) {
+      this.field.markEncounterPokemonAsDone();
+    }
+
+    for (let i = 0; i < this.encounterTiles.length * progress; i++) {
+      const tile = this.encounterTiles[i];
+
+      const width = this.canvas.width / this.encounterTileNum;
+      const height = this.canvas.height / this.encounterTileNum;
+      const x = width * tile[0];
+      const y = height * tile[1];
+      this.ctx.fillStyle = "#0C090A";
+      this.ctx.fillRect(x, y, width, height);
+    }
   }
 
   private drawFieldWithoutAnimation(fieldObjects: FieldObject[]) {
@@ -261,21 +312,27 @@ export class MainRenderer extends Renderer {
   animationStartTime: number | null = null;
   heroRenderer: HeroRenderer;
   fieldRenderer: FieldRenderer;
+  scene: Scene;
 
   constructor(
     canvas: HTMLCanvasElement,
     ctx: CanvasRenderingContext2D,
     hero: Hero,
     field: Field,
+    scene: Scene,
   ) {
     super(canvas, ctx);
     this.heroRenderer = new HeroRenderer(canvas, ctx, hero);
     this.fieldRenderer = new FieldRenderer(canvas, ctx, field);
+    this.scene = scene;
   }
 
   draw(timestamp: number) {
     this.init();
-    this.fieldRenderer.draw(timestamp);
-    this.heroRenderer.draw();
+
+    if (this.scene === "expedition") {
+      this.fieldRenderer.draw(timestamp);
+      this.heroRenderer.draw();
+    }
   }
 }

@@ -38,7 +38,7 @@ export class Hero extends Person {
     super(aboveSrc, belowSrc, leftSrc, rightSrc, initialDirection);
   }
 
-  checkHeroEvent(event: ControllerEvent) {
+  checkControllerEvent(event: ControllerEvent) {
     if (event.mode === "talk") return;
 
     switch (event.command) {

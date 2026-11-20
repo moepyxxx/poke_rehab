@@ -3,6 +3,7 @@ import { Field } from "./field.ts";
 import { Controller } from "./controller.ts";
 import { MainRenderer } from "./renderer.ts";
 import { Hero } from "./human.ts";
+import { GameStatus } from "./gameStatus.ts";
 
 document.querySelector<HTMLDivElement>("#app")!.innerHTML = `
 <section class="main">
@@ -30,7 +31,9 @@ const setup = () => {
     "./src/assets/human/hero/right.svg",
     "below",
   );
-  const renderer = new MainRenderer(canvas, ctx, hero, field);
+
+  const gameStatus = new GameStatus("expedition");
+  const renderer = new MainRenderer(canvas, ctx, hero, field, gameStatus.scene);
 
   let startTime: number | null = null;
   const loop = (timestamp: number) => {
@@ -39,10 +42,10 @@ const setup = () => {
 
     if (elapsed >= INTERVAL) {
       if (controller.controllerEvent) {
-        if (hero.checkHeroEvent(controller.controllerEvent)) {
+        if (hero.checkControllerEvent(controller.controllerEvent)) {
           controller.markEventAsDone();
         } else {
-          field.checkFieldEvent(controller.controllerEvent);
+          field.checkControllerEvent(controller.controllerEvent);
           controller.markEventAsDone();
         }
       }
