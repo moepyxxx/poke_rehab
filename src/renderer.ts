@@ -1,6 +1,6 @@
 import { VISIBLE_FIELD_TILE_SIZE_PER_CANVAS } from "./constants/field_tile";
 import type { Field, FieldObject } from "./field";
-import type { Scene } from "./gameStatus";
+import type { GameStatus, Scene } from "./gameStatus";
 import type { Hero } from "./human";
 
 abstract class Renderer {
@@ -60,8 +60,16 @@ export class FieldRenderer extends Renderer {
     if (this.field.change === null) {
       this.drawFieldWithoutAnimation(visibleObjects);
 
-      if (!this.field.isEncountingPokemon) return;
-      this.drawEncountingPokemonAnimation(timestamp);
+      if (this.field.isEncounterPokemon) {
+        this.ctx.fillStyle = "#0C090A";
+        this.ctx.fillRect(0, 0, this.canvas.width, this.canvas.height);
+        return;
+      }
+
+      if (this.field.isEncountingPokemon) {
+        this.drawEncountingPokemonAnimation(timestamp);
+        return;
+      }
 
       return;
     }
@@ -114,6 +122,7 @@ export class FieldRenderer extends Renderer {
 
     if (progress > 1) {
       this.field.markEncounterPokemonAsDone();
+      return;
     }
 
     for (let i = 0; i < this.encounterTiles.length * progress; i++) {
@@ -312,26 +321,32 @@ export class MainRenderer extends Renderer {
   animationStartTime: number | null = null;
   heroRenderer: HeroRenderer;
   fieldRenderer: FieldRenderer;
-  scene: Scene;
+  gameStatus: GameStatus;
 
   constructor(
     canvas: HTMLCanvasElement,
     ctx: CanvasRenderingContext2D,
     field: Field,
-    scene: Scene,
+    gameStatus: GameStatus,
   ) {
     super(canvas, ctx);
     this.heroRenderer = new HeroRenderer(canvas, ctx, field.hero);
     this.fieldRenderer = new FieldRenderer(canvas, ctx, field);
-    this.scene = scene;
+    this.gameStatus = gameStatus;
   }
 
   draw(timestamp: number) {
     this.init();
 
-    if (this.scene === "expedition") {
+    if (this.gameStatus.getScene() === "expedition") {
       this.fieldRenderer.draw(timestamp);
       this.heroRenderer.draw();
+      return;
     }
+
+    // TODO: バトルのレンダー
+    console.log("battle");
+    this.ctx.fillStyle = "#eee";
+    this.ctx.fillRect(0, 0, 200, 200);
   }
 }

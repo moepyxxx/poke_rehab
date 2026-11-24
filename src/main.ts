@@ -36,7 +36,7 @@ const setup = () => {
   );
 
   const gameStatus = new GameStatus("expedition");
-  const renderer = new MainRenderer(canvas, ctx, field, gameStatus.scene);
+  const renderer = new MainRenderer(canvas, ctx, field, gameStatus);
 
   let startTime: number | null = null;
   const loop = (timestamp: number) => {
@@ -48,6 +48,11 @@ const setup = () => {
         field.checkControllerEvent(controller.controllerEvent);
         controller.markEventAsDone();
       }
+
+      if (field.isEncounterPokemon) {
+        gameStatus.startBattle();
+      }
+
       renderer.draw(timestamp);
       startTime = timestamp;
     }
