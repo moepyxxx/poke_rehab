@@ -54,6 +54,15 @@ const setup = () => {
       }
 
       renderer.draw(timestamp);
+
+      // TODO: バトル終了
+      // if (field.isEncounterPokemon) {
+      //   renderer.fieldRenderer.encounterAnimationStartTime = null;
+      //   renderer.fieldRenderer.encounterTiles = [];
+      //   field.isEncountingPokemon = false;
+      //   field.isEncounterPokemon = false;
+      // }
+
       startTime = timestamp;
     }
     requestAnimationFrame(loop);

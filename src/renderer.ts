@@ -37,6 +37,42 @@ export class FieldRenderer extends Renderer {
   }
 
   draw(timestamp: number) {
+    const visibleObjects = this.createVisibleObject();
+
+    if (this.field.isEncountingPokemon) {
+      this.drawFieldWithoutAnimation(visibleObjects);
+      this.drawEncountingPokemonAnimation(timestamp);
+
+      if (this.field.isEncounterPokemon) {
+        this.ctx.fillStyle = "#0C090A";
+        this.ctx.fillRect(0, 0, this.canvas.width, this.canvas.height);
+      }
+
+      return;
+    }
+
+    if (this.field.change === null) {
+      this.drawFieldWithoutAnimation(visibleObjects);
+      return;
+    }
+
+    if (!this.animationStartTime) {
+      this.animationStartTime = timestamp;
+    }
+
+    const elapsed = timestamp - this.animationStartTime;
+    const progress = elapsed / this.animationSpeed / 100;
+
+    if (progress > 1) {
+      this.animationStartTime = null;
+      this.field.markChangeAsDone();
+      this.drawFieldWithoutAnimation(visibleObjects);
+    } else {
+      this.drawFieldWithAnimation(visibleObjects, progress);
+    }
+  }
+
+  private createVisibleObject() {
     const visibleObjects = [];
 
     for (
@@ -57,40 +93,7 @@ export class FieldRenderer extends Renderer {
       }
     }
 
-    if (this.field.change === null) {
-      this.drawFieldWithoutAnimation(visibleObjects);
-
-      if (this.field.isEncounterPokemon) {
-        this.ctx.fillStyle = "#0C090A";
-        this.ctx.fillRect(0, 0, this.canvas.width, this.canvas.height);
-        return;
-      }
-
-      if (this.field.isEncountingPokemon) {
-        this.drawEncountingPokemonAnimation(timestamp);
-        return;
-      }
-
-      return;
-    }
-
-    if (this.field.change && this.animationStartTime === null) {
-      this.animationStartTime = timestamp;
-    }
-
-    if (this.animationStartTime === null) {
-      throw Error("コードおかしい");
-    }
-
-    const elapsed = timestamp - this.animationStartTime;
-    const progress = elapsed / this.animationSpeed / 100;
-
-    if (progress > 1) {
-      this.drawFieldWithoutAnimation(visibleObjects);
-      return;
-    }
-
-    this.drawFieldWithAnimation(visibleObjects, progress);
+    return visibleObjects;
   }
 
   private drawEncountingPokemonAnimation(timestamp: number) {
@@ -139,7 +142,6 @@ export class FieldRenderer extends Renderer {
 
   private drawFieldWithoutAnimation(fieldObjects: FieldObject[]) {
     this.animationStartTime = null;
-    this.field.markChangeAsDone();
     this.ctx.save();
     this.drawFieldObjects(fieldObjects);
     this.ctx.restore();
@@ -345,7 +347,6 @@ export class MainRenderer extends Renderer {
     }
 
     // TODO: バトルのレンダー
-    console.log("battle");
     this.ctx.fillStyle = "#eee";
     this.ctx.fillRect(0, 0, 200, 200);
   }
