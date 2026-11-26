@@ -161,11 +161,12 @@ export class Field {
   private checkFieldEvent() {
     if (this.isEncounterPokemon) return;
 
+    const offset = Math.floor(VISIBLE_FIELD_TILE_SIZE_PER_CANVAS / 2);
     const canEncounterPokemon = this.objects
       .filter(
         (obj) =>
-          // caution: ALL_FIELD_TILE_SIZE_PER_CANVAS　と VISIBLE_FIELD_TILE_SIZE_PER_CANVAS が変わったら書き換える必要あり
-          obj.xPoint === this.xPoint + 2 && obj.yPoint === this.yPoint + 2,
+          obj.xPoint === this.xPoint + offset &&
+          obj.yPoint === this.yPoint + offset,
       )
       .some((obj) => obj.canEncounterPokemon);
 
