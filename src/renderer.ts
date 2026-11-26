@@ -37,7 +37,7 @@ export class FieldRenderer extends Renderer {
   }
 
   draw(timestamp: number) {
-    const visibleObjects = this.createVisibleObject();
+    const visibleObjects = this.field.createVisibleObject();
 
     if (this.field.isEncountingPokemon) {
       this.drawFieldWithoutAnimation(visibleObjects);
@@ -70,30 +70,6 @@ export class FieldRenderer extends Renderer {
     } else {
       this.drawFieldWithAnimation(visibleObjects, progress);
     }
-  }
-
-  private createVisibleObject() {
-    const visibleObjects = [];
-
-    for (
-      let xi = this.field.xPoint;
-      xi < this.field.xPoint + VISIBLE_FIELD_TILE_SIZE_PER_CANVAS;
-      xi++
-    ) {
-      for (
-        let yi = this.field.yPoint;
-        yi < this.field.yPoint + VISIBLE_FIELD_TILE_SIZE_PER_CANVAS;
-        yi++
-      ) {
-        visibleObjects.push(
-          ...this.field.objects.filter(
-            (obj) => obj.xPoint === xi && obj.yPoint === yi,
-          ),
-        );
-      }
-    }
-
-    return visibleObjects;
   }
 
   private drawEncountingPokemonAnimation(timestamp: number) {

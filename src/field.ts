@@ -33,7 +33,7 @@ export class Field {
           this.hero.direction = "above";
           return;
         }
-        if (this.yPoint === 0) return;
+        if (!this.checkCanWalkWhenDirectionIsAbove()) return;
         this.change = "above";
         this.yPoint -= 1;
         return;
@@ -42,7 +42,7 @@ export class Field {
           this.hero.direction = "below";
           return;
         }
-        if (this.yPoint === VISIBLE_FIELD_TILE_SIZE_PER_CANVAS - 1) return;
+        if (!this.checkCanWalkWhenDirectionIsBelow()) return;
         this.change = "below";
         this.yPoint += 1;
         return;
@@ -51,7 +51,7 @@ export class Field {
           this.hero.direction = "left";
           return;
         }
-        if (this.xPoint === 0) return;
+        if (!this.checkCanWalkWhenDirectionIsLeft()) return;
         this.change = "left";
         this.xPoint -= 1;
         return;
@@ -60,7 +60,7 @@ export class Field {
           this.hero.direction = "right";
           return;
         }
-        if (this.xPoint === VISIBLE_FIELD_TILE_SIZE_PER_CANVAS - 1) return;
+        if (!this.checkCanWalkWhenDirectionIsRight()) return;
         this.change = "right";
         this.xPoint += 1;
         return;
@@ -76,6 +76,86 @@ export class Field {
   markEncounterPokemonAsDone() {
     this.isEncountingPokemon = false;
     this.isEncounterPokemon = true;
+  }
+
+  createVisibleObject() {
+    const visibleObjects = [];
+
+    for (
+      let xi = this.xPoint;
+      xi < this.xPoint + VISIBLE_FIELD_TILE_SIZE_PER_CANVAS;
+      xi++
+    ) {
+      for (
+        let yi = this.yPoint;
+        yi < this.yPoint + VISIBLE_FIELD_TILE_SIZE_PER_CANVAS;
+        yi++
+      ) {
+        visibleObjects.push(
+          ...this.objects.filter(
+            (obj) => obj.xPoint === xi && obj.yPoint === yi,
+          ),
+        );
+      }
+    }
+
+    return visibleObjects;
+  }
+
+  private checkCanWalkWhenDirectionIsAbove() {
+    if (this.yPoint === 0) return false;
+    const offset = Math.floor(VISIBLE_FIELD_TILE_SIZE_PER_CANVAS / 2);
+    const canGetThrough = this.createVisibleObject()
+      .filter(
+        (obj) =>
+          obj.xPoint === this.xPoint + offset &&
+          obj.yPoint === this.yPoint + offset - 1,
+      )
+      .every((obj) => obj.canGetThrough);
+    if (!canGetThrough) return false;
+    return true;
+  }
+
+  private checkCanWalkWhenDirectionIsBelow() {
+    if (this.yPoint === VISIBLE_FIELD_TILE_SIZE_PER_CANVAS - 1) return false;
+    const offset = Math.floor(VISIBLE_FIELD_TILE_SIZE_PER_CANVAS / 2);
+    const canGetThrough = this.createVisibleObject()
+      .filter(
+        (obj) =>
+          obj.xPoint === this.xPoint + offset &&
+          obj.yPoint === this.yPoint + offset + 1,
+      )
+      .every((obj) => obj.canGetThrough);
+    if (!canGetThrough) return false;
+    return true;
+  }
+
+  private checkCanWalkWhenDirectionIsLeft() {
+    if (this.xPoint === 0) return false;
+    const offset = Math.floor(VISIBLE_FIELD_TILE_SIZE_PER_CANVAS / 2);
+    const canGetThrough = this.createVisibleObject()
+      .filter(
+        (obj) =>
+          obj.yPoint === this.yPoint + offset &&
+          obj.xPoint === this.xPoint + offset - 1,
+      )
+      .every((obj) => obj.canGetThrough);
+    if (!canGetThrough) return false;
+    return true;
+  }
+
+  private checkCanWalkWhenDirectionIsRight() {
+    if (this.xPoint === VISIBLE_FIELD_TILE_SIZE_PER_CANVAS - 1) return false;
+    const offset = Math.floor(VISIBLE_FIELD_TILE_SIZE_PER_CANVAS / 2);
+    const canGetThrough = this.createVisibleObject()
+      .filter(
+        (obj) =>
+          obj.yPoint === this.yPoint + offset &&
+          obj.xPoint === this.xPoint + offset + 1,
+      )
+      .every((obj) => obj.canGetThrough);
+    if (!canGetThrough) return false;
+    return true;
   }
 
   private checkFieldEvent() {
@@ -116,6 +196,15 @@ export class Field {
           objects.push(new BaseBlack(xi, yi));
           continue;
         }
+
+        if (
+          xi === Math.floor(ALL_FIELD_TILE_SIZE_PER_CANVAS / 2) &&
+          yi == Math.floor(ALL_FIELD_TILE_SIZE_PER_CANVAS / 2)
+        ) {
+          objects.push(new BaseGrass(xi, yi));
+          objects.push(new ItemSignBoard(xi, yi));
+          continue;
+        }
         objects.push(new BaseGrass(xi, yi));
         objects.push(new ItemGrass(xi, yi));
       }
@@ -129,24 +218,32 @@ export abstract class FieldObject {
   yPoint: number;
   image: HTMLImageElement;
   canEncounterPokemon: boolean;
+  canGetThrough: boolean;
 
   constructor(
     xPoint: number,
     yPoint: number,
     src: string,
     canEncounterPokemon?: boolean,
+    canGetThrough?: boolean,
   ) {
     this.xPoint = xPoint;
     this.yPoint = yPoint;
     this.image = new Image();
     this.image.src = src;
     this.canEncounterPokemon = canEncounterPokemon ?? false;
+    this.canGetThrough = canGetThrough ?? true;
   }
 }
 
 class ItemGrass extends FieldObject {
   constructor(x: number, y: number) {
     super(x, y, "./src/assets/item_grass.svg", true);
+  }
+}
+class ItemSignBoard extends FieldObject {
+  constructor(x: number, y: number) {
+    super(x, y, "./src/assets/item/sign_board.svg", false, false);
   }
 }
 
