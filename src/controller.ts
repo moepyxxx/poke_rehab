@@ -1,5 +1,5 @@
 type Mode = "talk" | "expedition";
-type ExpeditionCommand = "left" | "right" | "above" | "below";
+type ExpeditionCommand = "left" | "right" | "above" | "below" | "explore";
 type TalkCommand = "next";
 export type ControllerEvent =
   | {
@@ -11,7 +11,7 @@ export type ControllerEvent =
       command: ExpeditionCommand;
     };
 
-const KEYS = ["ArrowUp", "ArrowRight", "ArrowDown", "ArrowLeft"] as const;
+const KEYS = ["ArrowUp", "ArrowRight", "ArrowDown", "ArrowLeft", "a"] as const;
 
 export class Controller {
   private mode: Mode;
@@ -62,6 +62,11 @@ export class Controller {
             command: "right",
           };
           return;
+        case "a":
+          this.controllerEvent = {
+            mode: "expedition",
+            command: "explore",
+          };
       }
     }
     this.controllerEvent = {

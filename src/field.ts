@@ -14,6 +14,7 @@ export class Field {
   isEncountingPokemon: boolean = false;
   isEncounterPokemon: boolean = false;
   hero: Hero;
+  serif: string[] = [];
 
   constructor(startXPoint: number, startYPoint: number, hero: Hero) {
     this.objects = this.createObjects();
@@ -33,7 +34,7 @@ export class Field {
           this.hero.direction = "above";
           return;
         }
-        if (!this.checkCanWalkWhenDirectionIsAbove()) return;
+        if (this.yPoint === 0 || !this.checkCanGetThrough("above")) return;
         this.change = "above";
         this.yPoint -= 1;
         return;
@@ -42,7 +43,11 @@ export class Field {
           this.hero.direction = "below";
           return;
         }
-        if (!this.checkCanWalkWhenDirectionIsBelow()) return;
+        if (
+          this.yPoint === VISIBLE_FIELD_TILE_SIZE_PER_CANVAS - 1 ||
+          !this.checkCanGetThrough("below")
+        )
+          return;
         this.change = "below";
         this.yPoint += 1;
         return;
@@ -51,7 +56,7 @@ export class Field {
           this.hero.direction = "left";
           return;
         }
-        if (!this.checkCanWalkWhenDirectionIsLeft()) return;
+        if (this.xPoint === 0 || !this.checkCanGetThrough("left")) return;
         this.change = "left";
         this.xPoint -= 1;
         return;
@@ -60,9 +65,16 @@ export class Field {
           this.hero.direction = "right";
           return;
         }
-        if (!this.checkCanWalkWhenDirectionIsRight()) return;
+        if (
+          this.xPoint === VISIBLE_FIELD_TILE_SIZE_PER_CANVAS - 1 ||
+          !this.checkCanGetThrough("right")
+        )
+          return;
         this.change = "right";
         this.xPoint += 1;
+        return;
+      case "explore":
+        // behavior セットして会話させる
         return;
     }
   }
@@ -102,60 +114,25 @@ export class Field {
     return visibleObjects;
   }
 
-  private checkCanWalkWhenDirectionIsAbove() {
-    if (this.yPoint === 0) return false;
+  private nextPoint(direction: Direction): [number, number] {
     const offset = Math.floor(VISIBLE_FIELD_TILE_SIZE_PER_CANVAS / 2);
-    const canGetThrough = this.createVisibleObject()
-      .filter(
-        (obj) =>
-          obj.xPoint === this.xPoint + offset &&
-          obj.yPoint === this.yPoint + offset - 1,
-      )
-      .every((obj) => obj.canGetThrough);
-    if (!canGetThrough) return false;
-    return true;
+    switch (direction) {
+      case "above":
+        return [this.xPoint + offset, this.yPoint + offset - 1];
+      case "below":
+        return [this.xPoint + offset, this.yPoint + offset + 1];
+      case "left":
+        return [this.xPoint + offset - 1, this.yPoint + offset];
+      case "right":
+        return [this.xPoint + offset + 1, this.yPoint + offset];
+    }
   }
 
-  private checkCanWalkWhenDirectionIsBelow() {
-    if (this.yPoint === VISIBLE_FIELD_TILE_SIZE_PER_CANVAS - 1) return false;
-    const offset = Math.floor(VISIBLE_FIELD_TILE_SIZE_PER_CANVAS / 2);
-    const canGetThrough = this.createVisibleObject()
-      .filter(
-        (obj) =>
-          obj.xPoint === this.xPoint + offset &&
-          obj.yPoint === this.yPoint + offset + 1,
-      )
+  private checkCanGetThrough(direction: Direction) {
+    const next = this.nextPoint(direction);
+    return this.createVisibleObject()
+      .filter((obj) => obj.xPoint === next[0] && obj.yPoint === next[1])
       .every((obj) => obj.canGetThrough);
-    if (!canGetThrough) return false;
-    return true;
-  }
-
-  private checkCanWalkWhenDirectionIsLeft() {
-    if (this.xPoint === 0) return false;
-    const offset = Math.floor(VISIBLE_FIELD_TILE_SIZE_PER_CANVAS / 2);
-    const canGetThrough = this.createVisibleObject()
-      .filter(
-        (obj) =>
-          obj.yPoint === this.yPoint + offset &&
-          obj.xPoint === this.xPoint + offset - 1,
-      )
-      .every((obj) => obj.canGetThrough);
-    if (!canGetThrough) return false;
-    return true;
-  }
-
-  private checkCanWalkWhenDirectionIsRight() {
-    if (this.xPoint === VISIBLE_FIELD_TILE_SIZE_PER_CANVAS - 1) return false;
-    const offset = Math.floor(VISIBLE_FIELD_TILE_SIZE_PER_CANVAS / 2);
-    const canGetThrough = this.createVisibleObject()
-      .filter(
-        (obj) =>
-          obj.yPoint === this.yPoint + offset &&
-          obj.xPoint === this.xPoint + offset + 1,
-      )
-      .every((obj) => obj.canGetThrough);
-    if (!canGetThrough) return false;
-    return true;
   }
 
   private checkFieldEvent() {
@@ -220,6 +197,7 @@ export abstract class FieldObject {
   image: HTMLImageElement;
   canEncounterPokemon: boolean;
   canGetThrough: boolean;
+  behavior: string[] | null;
 
   constructor(
     xPoint: number,
@@ -227,6 +205,7 @@ export abstract class FieldObject {
     src: string,
     canEncounterPokemon?: boolean,
     canGetThrough?: boolean,
+    behavior?: string[],
   ) {
     this.xPoint = xPoint;
     this.yPoint = yPoint;
@@ -234,6 +213,7 @@ export abstract class FieldObject {
     this.image.src = src;
     this.canEncounterPokemon = canEncounterPokemon ?? false;
     this.canGetThrough = canGetThrough ?? true;
+    this.behavior = behavior ?? null;
   }
 }
 
