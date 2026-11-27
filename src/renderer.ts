@@ -39,6 +39,12 @@ export class FieldRenderer extends Renderer {
   draw(timestamp: number) {
     const visibleObjects = this.field.createVisibleObject();
 
+    if (this.field.serif.length > 0) {
+      this.drawFieldWithoutAnimation(visibleObjects);
+      this.drawSerif(timestamp);
+      return;
+    }
+
     if (this.field.isEncountingPokemon) {
       this.drawFieldWithoutAnimation(visibleObjects);
       this.drawEncountingPokemonAnimation(timestamp);
@@ -70,6 +76,63 @@ export class FieldRenderer extends Renderer {
     } else {
       this.drawFieldWithAnimation(visibleObjects, progress);
     }
+  }
+
+  private drawSerif(timestamp: number) {
+    const serifLineOffset = this.canvas.width / 20;
+    const serifInnerOffset = serifLineOffset / 4;
+    const serifHeight = this.canvas.height / 3.5;
+    this.ctx.save();
+
+    this.ctx.fillStyle = "	#EEE";
+    this.ctx.strokeStyle = "#000";
+    this.ctx.lineJoin = "round";
+    this.ctx.lineWidth = serifInnerOffset;
+
+    this.ctx.rect(
+      serifLineOffset,
+      this.canvas.height - serifLineOffset - serifHeight,
+      this.canvas.width - serifLineOffset * 2,
+      serifHeight,
+    );
+    this.ctx.fill();
+    this.ctx.stroke();
+
+    this.ctx.rect(
+      serifLineOffset + serifInnerOffset * 2,
+      this.canvas.height - serifLineOffset - serifHeight + serifInnerOffset * 2,
+      this.canvas.width - serifLineOffset * 2 - serifInnerOffset * 4,
+      serifHeight - serifInnerOffset * 4,
+    );
+    this.ctx.stroke();
+
+    const MAX_TEXT_NUM = 18;
+    function chunkString(str: string): string[] {
+      const result: string[] = [];
+
+      for (let i = 0; i < str.length; i += MAX_TEXT_NUM) {
+        result.push(str.slice(i, i + MAX_TEXT_NUM));
+      }
+
+      return result;
+    }
+
+    const chunkedSerifs = chunkString(this.field.serif[0]);
+    this.ctx.font = "bold 12px sans-serif";
+    this.ctx.fillStyle = "#000";
+    for (let i = 0; i < chunkedSerifs.length; i++) {
+      this.ctx.fillText(
+        chunkedSerifs[i],
+        serifLineOffset + serifInnerOffset * 6,
+        this.canvas.height -
+          serifLineOffset -
+          serifHeight +
+          serifInnerOffset * 10 +
+          (i * serifHeight) / 4,
+      );
+    }
+
+    this.ctx.restore();
   }
 
   private drawEncountingPokemonAnimation(timestamp: number) {

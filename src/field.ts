@@ -25,11 +25,11 @@ export class Field {
   }
 
   checkControllerEvent(event: ControllerEvent) {
-    if (event.mode === "talk") return;
     if (this.change !== null || this.isEncountingPokemon) return;
 
     switch (event.command) {
       case "above":
+        if (this.serif.length > 0) return;
         if (this.hero.direction !== "above") {
           this.hero.direction = "above";
           return;
@@ -39,6 +39,7 @@ export class Field {
         this.yPoint -= 1;
         return;
       case "below":
+        if (this.serif.length > 0) return;
         if (this.hero.direction !== "below") {
           this.hero.direction = "below";
           return;
@@ -52,6 +53,7 @@ export class Field {
         this.yPoint += 1;
         return;
       case "left":
+        if (this.serif.length > 0) return;
         if (this.hero.direction !== "left") {
           this.hero.direction = "left";
           return;
@@ -61,6 +63,7 @@ export class Field {
         this.xPoint -= 1;
         return;
       case "right":
+        if (this.serif.length > 0) return;
         if (this.hero.direction !== "right") {
           this.hero.direction = "right";
           return;
@@ -74,7 +77,18 @@ export class Field {
         this.xPoint += 1;
         return;
       case "explore":
-        // behavior セットして会話させる
+        if (this.serif.length > 0) {
+          this.serif = this.serif.slice(1);
+          return;
+        }
+        const next = this.nextPoint(this.hero.direction);
+        this.createVisibleObject()
+          .filter((obj) => obj.xPoint === next[0] && obj.yPoint === next[1])
+          .map((obj) => obj.behavior)
+          .forEach((behaviors) => {
+            if (behaviors === null) return;
+            this.serif.push(...behaviors);
+          });
         return;
     }
   }
@@ -153,7 +167,8 @@ export class Field {
   }
 
   private checkIsEncountingPokemon() {
-    return Math.random() < 0.3;
+    // return Math.random() < 0.3;
+    return false;
   }
 
   private createObjects() {
@@ -224,7 +239,10 @@ class ItemGrass extends FieldObject {
 }
 class ItemSignBoard extends FieldObject {
   constructor(x: number, y: number) {
-    super(x, y, "./src/assets/item/sign_board.svg", false, false);
+    super(x, y, "./src/assets/item/sign_board.svg", false, false, [
+      "きょうの　ごはんは　カレーにしてみることにしました",
+      "あしたの　ごはんは　とんかつだよ",
+    ]);
   }
 }
 

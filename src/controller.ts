@@ -1,15 +1,9 @@
 type Mode = "talk" | "expedition";
 type ExpeditionCommand = "left" | "right" | "above" | "below" | "explore";
-type TalkCommand = "next";
-export type ControllerEvent =
-  | {
-      mode: "talk";
-      command: TalkCommand;
-    }
-  | {
-      mode: "expedition";
-      command: ExpeditionCommand;
-    };
+export type ControllerEvent = {
+  mode: "expedition";
+  command: ExpeditionCommand;
+};
 
 const KEYS = ["ArrowUp", "ArrowRight", "ArrowDown", "ArrowLeft", "a"] as const;
 
@@ -69,10 +63,6 @@ export class Controller {
           };
       }
     }
-    this.controllerEvent = {
-      mode: "talk",
-      command: "next",
-    };
   }
 }
 
