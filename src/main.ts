@@ -13,8 +13,6 @@ document.querySelector<HTMLDivElement>("#app")!.innerHTML = `
  
 `;
 
-const INTERVAL = 50;
-
 const setup = () => {
   const canvas = document.querySelector<HTMLCanvasElement>("#screen");
   if (!canvas) return;
@@ -38,10 +36,7 @@ const setup = () => {
   const gameStatus = new GameStatus("expedition");
   const renderer = new MainRenderer(canvas, ctx, field, gameStatus);
 
-  let startTime: number | null = null;
   const loop = (timestamp: number) => {
-    if (!startTime) startTime = timestamp;
-
     if (controller.controllerEvent) {
       field.checkControllerEvent(controller.controllerEvent);
       controller.markEventAsDone();
@@ -61,7 +56,6 @@ const setup = () => {
     //   field.isEncounterPokemon = false;
     // }
 
-    startTime = timestamp;
     requestAnimationFrame(loop);
   };
   // 画像ロードを待つため
