@@ -92,6 +92,7 @@ export class FieldRenderer extends Renderer {
     this.ctx.lineJoin = "round";
     this.ctx.lineWidth = serifInnerOffset;
 
+    this.ctx.beginPath();
     this.ctx.rect(
       serifLineOffset,
       this.canvas.height - serifLineOffset - serifHeight,
@@ -101,6 +102,7 @@ export class FieldRenderer extends Renderer {
     this.ctx.fill();
     this.ctx.stroke();
 
+    this.ctx.beginPath();
     this.ctx.rect(
       serifLineOffset + serifInnerOffset * 2,
       this.canvas.height - serifLineOffset - serifHeight + serifInnerOffset * 2,
