@@ -187,10 +187,7 @@ export class FieldRenderer extends Renderer {
     }
 
     if (!this.encounterAnimationStartTime) {
-      const range = Array.from(
-        { length: this.encounterTileNum + 1 },
-        (_, i) => i,
-      );
+      const range = Array.from({ length: this.encounterTileNum }, (_, i) => i);
       const tiles = shuffle(
         range.flatMap((y) => range.map((x): [number, number] => [x, y])),
       );
