@@ -41,30 +41,27 @@ const setup = () => {
   let startTime: number | null = null;
   const loop = (timestamp: number) => {
     if (!startTime) startTime = timestamp;
-    const elapsed = timestamp - startTime;
 
-    if (elapsed >= INTERVAL) {
-      if (controller.controllerEvent) {
-        field.checkControllerEvent(controller.controllerEvent);
-        controller.markEventAsDone();
-      }
-
-      if (field.isEncounterPokemon) {
-        gameStatus.startBattle();
-      }
-
-      renderer.draw(timestamp);
-
-      // TODO: バトル終了
-      // if (field.isEncounterPokemon) {
-      //   renderer.fieldRenderer.encounterAnimationStartTime = null;
-      //   renderer.fieldRenderer.encounterTiles = [];
-      //   field.isEncountingPokemon = false;
-      //   field.isEncounterPokemon = false;
-      // }
-
-      startTime = timestamp;
+    if (controller.controllerEvent) {
+      field.checkControllerEvent(controller.controllerEvent);
+      controller.markEventAsDone();
     }
+
+    if (field.isEncounterPokemon) {
+      gameStatus.startBattle();
+    }
+
+    renderer.draw(timestamp);
+
+    // TODO: バトル終了
+    // if (field.isEncounterPokemon) {
+    //   renderer.fieldRenderer.encounterAnimationStartTime = null;
+    //   renderer.fieldRenderer.encounterTiles = [];
+    //   field.isEncountingPokemon = false;
+    //   field.isEncounterPokemon = false;
+    // }
+
+    startTime = timestamp;
     requestAnimationFrame(loop);
   };
   // 画像ロードを待つため
