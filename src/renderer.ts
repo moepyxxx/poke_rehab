@@ -396,8 +396,6 @@ class HeroRenderer extends Renderer {
 }
 
 export class MainRenderer extends Renderer {
-  animationSpeed: number = 5;
-  animationStartTime: number | null = null;
   heroRenderer: HeroRenderer;
   fieldRenderer: FieldRenderer;
   gameStatus: GameStatus;
