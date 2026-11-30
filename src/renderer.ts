@@ -27,6 +27,9 @@ export class FieldRenderer extends Renderer {
   encounterAnimationSpeed: number = 15;
   encounterAnimationStartTime: number | null = null;
 
+  serifAnimationSpeed: number = 15;
+  serifAnimationStartTime: number | null = null;
+
   constructor(
     canvas: HTMLCanvasElement,
     ctx: CanvasRenderingContext2D,
@@ -106,6 +109,44 @@ export class FieldRenderer extends Renderer {
     );
     this.ctx.stroke();
 
+    // TODO: これだとセリフアニメーションがループするためなんとかする
+    if (!this.serifAnimationStartTime) {
+      this.serifAnimationStartTime = timestamp;
+    }
+
+    const elapsed = timestamp - this.serifAnimationStartTime;
+    const progress = elapsed / this.serifAnimationSpeed / 100;
+
+    if (progress > 1) {
+      this.serifAnimationStartTime = null;
+      this.drawSerifParagraph(
+        this.field.serif[0],
+        serifLineOffset,
+        serifInnerOffset,
+        serifHeight,
+      );
+      this.ctx.restore();
+      return;
+    }
+
+    const serifCount = Math.floor(this.field.serif[0].length * progress);
+    const serif = this.field.serif[0].slice(0, serifCount);
+
+    this.drawSerifParagraph(
+      serif,
+      serifLineOffset,
+      serifInnerOffset,
+      serifHeight,
+    );
+    this.ctx.restore();
+  }
+
+  private drawSerifParagraph(
+    serif: string,
+    serifLineOffset: number,
+    serifInnerOffset: number,
+    serifHeight: number,
+  ) {
     const MAX_TEXT_NUM = 18;
     function chunkString(str: string): string[] {
       const result: string[] = [];
@@ -117,7 +158,7 @@ export class FieldRenderer extends Renderer {
       return result;
     }
 
-    const chunkedSerifs = chunkString(this.field.serif[0]);
+    const chunkedSerifs = chunkString(serif);
     this.ctx.font = "bold 12px sans-serif";
     this.ctx.fillStyle = "#000";
     for (let i = 0; i < chunkedSerifs.length; i++) {
@@ -131,8 +172,6 @@ export class FieldRenderer extends Renderer {
           (i * serifHeight) / 4,
       );
     }
-
-    this.ctx.restore();
   }
 
   private drawEncountingPokemonAnimation(timestamp: number) {
