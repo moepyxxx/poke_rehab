@@ -3,7 +3,7 @@ import {
   VISIBLE_FIELD_TILE_SIZE_PER_CANVAS,
 } from "./constants/field_tile";
 import type { Field, FieldObject } from "./field";
-import type { GameStatus, Scene } from "./gameStatus";
+import type { GameStatus } from "./gameStatus";
 import type { Hero } from "./human";
 
 abstract class Renderer {
@@ -20,9 +20,34 @@ abstract class Renderer {
   }
 }
 
+class Animation {
+  startedAt: number | null = null;
+  duration: number;
+
+  constructor(duration: number) {
+    this.duration = duration;
+  }
+
+  start(now: number) {
+    this.startedAt = now;
+  }
+
+  progress(now: number) {
+    if (this.startedAt === null) return 0;
+    return Math.min((now - this.startedAt) / this.duration, 1);
+  }
+
+  isFinished(now: number) {
+    return this.progress(now) >= 1;
+  }
+
+  reset() {
+    this.startedAt = null;
+  }
+}
+
 export class FieldRenderer extends Renderer {
-  animationSpeed: number = 5;
-  animationStartTime: number | null = null;
+  animation: Animation = new Animation(500);
   field: Field;
   serifRenderer: SerifRenderer;
   encounterRenderer: EncounterRenderer;
@@ -64,24 +89,24 @@ export class FieldRenderer extends Renderer {
       return;
     }
 
-    if (!this.animationStartTime) {
-      this.animationStartTime = timestamp;
+    if (!this.animation?.startedAt) {
+      this.animation.reset();
+      this.animation.startedAt = timestamp;
     }
 
-    const elapsed = timestamp - this.animationStartTime;
-    const progress = elapsed / this.animationSpeed / 100;
-
-    if (progress > 1) {
-      this.animationStartTime = null;
+    if (this.animation.isFinished(timestamp)) {
+      this.animation.reset();
       this.field.markChangeAsDone();
       this.drawFieldWithoutAnimation(visibleObjects);
     } else {
-      this.drawFieldWithAnimation(visibleObjects, progress);
+      this.drawFieldWithAnimation(
+        visibleObjects,
+        this.animation.progress(timestamp),
+      );
     }
   }
 
   private drawFieldWithoutAnimation(fieldObjects: FieldObject[]) {
-    this.animationStartTime = null;
     this.ctx.save();
     this.drawFieldObjects(fieldObjects);
     this.ctx.restore();
