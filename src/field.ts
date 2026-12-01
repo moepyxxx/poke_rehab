@@ -1,3 +1,4 @@
+import { Animation } from "./animation";
 import {
   ALL_FIELD_TILE_SIZE_PER_CANVAS,
   HERO_TILE_OFFSET,
@@ -19,6 +20,7 @@ export class Field {
   isEncounterPokemon: boolean = false;
   hero: Hero;
   serif: string[] = [];
+  animation: Animation = new Animation(500);
 
   constructor(startXPoint: number, startYPoint: number, hero: Hero) {
     this.objects = this.createObjects();
@@ -26,6 +28,13 @@ export class Field {
     this.yPoint = startYPoint;
     this.change = null;
     this.hero = hero;
+  }
+
+  update(timestamp: number) {
+    if (this.animation.isFinished(timestamp)) {
+      this.animation.reset();
+      this.markChangeAsDone();
+    }
   }
 
   checkControllerEvent(event: ControllerEvent) {
@@ -97,7 +106,7 @@ export class Field {
     }
   }
 
-  markChangeAsDone() {
+  private markChangeAsDone() {
     if (this.change === null) return;
     this.change = null;
     this.checkFieldEvent();

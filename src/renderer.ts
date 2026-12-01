@@ -47,7 +47,6 @@ class Animation {
 }
 
 export class FieldRenderer extends Renderer {
-  animation: Animation = new Animation(500);
   field: Field;
   serifRenderer: SerifRenderer;
   encounterRenderer: EncounterRenderer;
@@ -89,19 +88,16 @@ export class FieldRenderer extends Renderer {
       return;
     }
 
-    if (!this.animation?.startedAt) {
-      this.animation.reset();
-      this.animation.startedAt = timestamp;
+    if (!this.field.animation.startedAt) {
+      this.field.animation.start(timestamp);
     }
 
-    if (this.animation.isFinished(timestamp)) {
-      this.animation.reset();
-      this.field.markChangeAsDone();
+    if (this.field.animation.isFinished(timestamp)) {
       this.drawFieldWithoutAnimation(visibleObjects);
     } else {
       this.drawFieldWithAnimation(
         visibleObjects,
-        this.animation.progress(timestamp),
+        this.field.animation.progress(timestamp),
       );
     }
   }

@@ -46,6 +46,7 @@ const setup = () => {
       gameStatus.startBattle();
     }
 
+    field.update(timestamp);
     renderer.draw(timestamp);
 
     // TODO: バトル終了
