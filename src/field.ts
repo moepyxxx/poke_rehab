@@ -1,6 +1,9 @@
 import {
   ALL_FIELD_TILE_SIZE_PER_CANVAS,
   HERO_TILE_OFFSET,
+  MAX_CAMERA_X_POINT,
+  MAX_CAMERA_Y_POINT,
+  NOT_VISIBLE_MARGIN_TILES,
   VISIBLE_FIELD_TILE_SIZE_PER_CANVAS,
 } from "./constants/field_tile";
 import type { ControllerEvent } from "./controller";
@@ -46,7 +49,7 @@ export class Field {
           return;
         }
         if (
-          this.yPoint === VISIBLE_FIELD_TILE_SIZE_PER_CANVAS - 1 ||
+          this.yPoint === MAX_CAMERA_Y_POINT ||
           !this.checkCanGetThrough("below")
         )
           return;
@@ -70,7 +73,7 @@ export class Field {
           return;
         }
         if (
-          this.xPoint === VISIBLE_FIELD_TILE_SIZE_PER_CANVAS - 1 ||
+          this.xPoint === MAX_CAMERA_X_POINT ||
           !this.checkCanGetThrough("right")
         )
           return;
@@ -130,16 +133,27 @@ export class Field {
   }
 
   private nextPoint(direction: Direction): [number, number] {
-    const offset = Math.floor(VISIBLE_FIELD_TILE_SIZE_PER_CANVAS / 2);
     switch (direction) {
       case "above":
-        return [this.xPoint + offset, this.yPoint + offset - 1];
+        return [
+          this.xPoint + HERO_TILE_OFFSET,
+          this.yPoint + HERO_TILE_OFFSET - 1,
+        ];
       case "below":
-        return [this.xPoint + offset, this.yPoint + offset + 1];
+        return [
+          this.xPoint + HERO_TILE_OFFSET,
+          this.yPoint + HERO_TILE_OFFSET + 1,
+        ];
       case "left":
-        return [this.xPoint + offset - 1, this.yPoint + offset];
+        return [
+          this.xPoint + HERO_TILE_OFFSET - 1,
+          this.yPoint + HERO_TILE_OFFSET,
+        ];
       case "right":
-        return [this.xPoint + offset + 1, this.yPoint + offset];
+        return [
+          this.xPoint + HERO_TILE_OFFSET + 1,
+          this.yPoint + HERO_TILE_OFFSET,
+        ];
     }
   }
 
@@ -176,10 +190,10 @@ export class Field {
     for (let xi = 0; xi < ALL_FIELD_TILE_SIZE_PER_CANVAS; xi++) {
       for (let yi = 0; yi < ALL_FIELD_TILE_SIZE_PER_CANVAS; yi++) {
         if (
-          xi < HERO_TILE_OFFSET ||
-          xi >= ALL_FIELD_TILE_SIZE_PER_CANVAS - HERO_TILE_OFFSET ||
-          yi < HERO_TILE_OFFSET ||
-          yi >= ALL_FIELD_TILE_SIZE_PER_CANVAS - HERO_TILE_OFFSET
+          xi < NOT_VISIBLE_MARGIN_TILES ||
+          xi >= ALL_FIELD_TILE_SIZE_PER_CANVAS - NOT_VISIBLE_MARGIN_TILES ||
+          yi < NOT_VISIBLE_MARGIN_TILES ||
+          yi >= ALL_FIELD_TILE_SIZE_PER_CANVAS - NOT_VISIBLE_MARGIN_TILES
         ) {
           objects.push(new BaseBlack(xi, yi));
           continue;

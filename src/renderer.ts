@@ -1,4 +1,7 @@
-import { VISIBLE_FIELD_TILE_SIZE_PER_CANVAS } from "./constants/field_tile";
+import {
+  HERO_TILE_OFFSET,
+  VISIBLE_FIELD_TILE_SIZE_PER_CANVAS,
+} from "./constants/field_tile";
 import type { Field, FieldObject } from "./field";
 import type { GameStatus, Scene } from "./gameStatus";
 import type { Hero } from "./human";
@@ -414,8 +417,10 @@ class HeroRenderer extends Renderer {
 
     this.ctx.drawImage(
       img,
-      (this.canvas.width / VISIBLE_FIELD_TILE_SIZE_PER_CANVAS) * 2,
-      (this.canvas.height / VISIBLE_FIELD_TILE_SIZE_PER_CANVAS) * 2,
+      (this.canvas.width / VISIBLE_FIELD_TILE_SIZE_PER_CANVAS) *
+        HERO_TILE_OFFSET,
+      (this.canvas.height / VISIBLE_FIELD_TILE_SIZE_PER_CANVAS) *
+        HERO_TILE_OFFSET,
       this.canvas.width / VISIBLE_FIELD_TILE_SIZE_PER_CANVAS,
       this.canvas.height / VISIBLE_FIELD_TILE_SIZE_PER_CANVAS,
     );
