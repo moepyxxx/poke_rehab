@@ -21,14 +21,8 @@ export class FieldRenderer extends Renderer {
   animationSpeed: number = 5;
   animationStartTime: number | null = null;
   field: Field;
-
-  encounterTileNum: number = VISIBLE_FIELD_TILE_SIZE_PER_CANVAS * 5;
-  encounterTiles: [number, number][] = [];
-  encounterAnimationSpeed: number = 15;
-  encounterAnimationStartTime: number | null = null;
-
-  serifAnimationSpeed: number = 15;
-  serifAnimationStartTime: number | null = null;
+  serifRenderer: SerifRenderer;
+  encounterRenderer: EncounterRenderer;
 
   constructor(
     canvas: HTMLCanvasElement,
@@ -37,6 +31,8 @@ export class FieldRenderer extends Renderer {
   ) {
     super(canvas, ctx);
     this.field = field;
+    this.serifRenderer = new SerifRenderer(canvas, ctx, field);
+    this.encounterRenderer = new EncounterRenderer(canvas, ctx, field);
   }
 
   draw(timestamp: number) {
@@ -44,13 +40,13 @@ export class FieldRenderer extends Renderer {
 
     if (this.field.serif.length > 0) {
       this.drawFieldWithoutAnimation(visibleObjects);
-      this.drawSerif(timestamp);
+      this.serifRenderer.draw(timestamp);
       return;
     }
 
     if (this.field.isEncountingPokemon) {
       this.drawFieldWithoutAnimation(visibleObjects);
-      this.drawEncountingPokemonAnimation(timestamp);
+      this.encounterRenderer.draw(timestamp);
 
       if (this.field.isEncounterPokemon) {
         this.ctx.fillStyle = "#0C090A";
@@ -78,142 +74,6 @@ export class FieldRenderer extends Renderer {
       this.drawFieldWithoutAnimation(visibleObjects);
     } else {
       this.drawFieldWithAnimation(visibleObjects, progress);
-    }
-  }
-
-  private drawSerif(timestamp: number) {
-    const serifLineOffset = this.canvas.width / 20;
-    const serifInnerOffset = serifLineOffset / 4;
-    const serifHeight = this.canvas.height / 3.5;
-    this.ctx.save();
-
-    this.ctx.fillStyle = "	#EEE";
-    this.ctx.strokeStyle = "#000";
-    this.ctx.lineJoin = "round";
-    this.ctx.lineWidth = serifInnerOffset;
-
-    this.ctx.beginPath();
-    this.ctx.rect(
-      serifLineOffset,
-      this.canvas.height - serifLineOffset - serifHeight,
-      this.canvas.width - serifLineOffset * 2,
-      serifHeight,
-    );
-    this.ctx.fill();
-    this.ctx.stroke();
-
-    this.ctx.beginPath();
-    this.ctx.rect(
-      serifLineOffset + serifInnerOffset * 2,
-      this.canvas.height - serifLineOffset - serifHeight + serifInnerOffset * 2,
-      this.canvas.width - serifLineOffset * 2 - serifInnerOffset * 4,
-      serifHeight - serifInnerOffset * 4,
-    );
-    this.ctx.stroke();
-
-    // TODO: これだとセリフアニメーションがループするためなんとかする
-    if (!this.serifAnimationStartTime) {
-      this.serifAnimationStartTime = timestamp;
-    }
-
-    const elapsed = timestamp - this.serifAnimationStartTime;
-    const progress = elapsed / this.serifAnimationSpeed / 100;
-
-    if (progress > 1) {
-      this.serifAnimationStartTime = null;
-      this.drawSerifParagraph(
-        this.field.serif[0],
-        serifLineOffset,
-        serifInnerOffset,
-        serifHeight,
-      );
-      this.ctx.restore();
-      return;
-    }
-
-    const serifCount = Math.floor(this.field.serif[0].length * progress);
-    const serif = this.field.serif[0].slice(0, serifCount);
-
-    this.drawSerifParagraph(
-      serif,
-      serifLineOffset,
-      serifInnerOffset,
-      serifHeight,
-    );
-    this.ctx.restore();
-  }
-
-  private drawSerifParagraph(
-    serif: string,
-    serifLineOffset: number,
-    serifInnerOffset: number,
-    serifHeight: number,
-  ) {
-    const MAX_TEXT_NUM = 18;
-    function chunkString(str: string): string[] {
-      const result: string[] = [];
-
-      for (let i = 0; i < str.length; i += MAX_TEXT_NUM) {
-        result.push(str.slice(i, i + MAX_TEXT_NUM));
-      }
-
-      return result;
-    }
-
-    const chunkedSerifs = chunkString(serif);
-    this.ctx.font = "bold 12px sans-serif";
-    this.ctx.fillStyle = "#000";
-    for (let i = 0; i < chunkedSerifs.length; i++) {
-      this.ctx.fillText(
-        chunkedSerifs[i],
-        serifLineOffset + serifInnerOffset * 6,
-        this.canvas.height -
-          serifLineOffset -
-          serifHeight +
-          serifInnerOffset * 10 +
-          (i * serifHeight) / 4,
-      );
-    }
-  }
-
-  private drawEncountingPokemonAnimation(timestamp: number) {
-    function shuffle<T>(items: readonly T[]): T[] {
-      const result = [...items];
-
-      for (let i = result.length - 1; i > 0; i--) {
-        const j = Math.floor(Math.random() * (i + 1));
-        [result[i], result[j]] = [result[j], result[i]];
-      }
-
-      return result;
-    }
-
-    if (!this.encounterAnimationStartTime) {
-      const range = Array.from({ length: this.encounterTileNum }, (_, i) => i);
-      const tiles = shuffle(
-        range.flatMap((y) => range.map((x): [number, number] => [x, y])),
-      );
-      this.encounterTiles = tiles;
-      this.encounterAnimationStartTime = timestamp;
-    }
-
-    const elapsed = timestamp - this.encounterAnimationStartTime;
-    const progress = elapsed / this.encounterAnimationSpeed / 100;
-
-    if (progress > 1) {
-      this.field.markEncounterPokemonAsDone();
-      return;
-    }
-
-    for (let i = 0; i < this.encounterTiles.length * progress; i++) {
-      const tile = this.encounterTiles[i];
-
-      const width = this.canvas.width / this.encounterTileNum;
-      const height = this.canvas.height / this.encounterTileNum;
-      const x = width * tile[0];
-      const y = height * tile[1];
-      this.ctx.fillStyle = "#0C090A";
-      this.ctx.fillRect(x, y, width, height);
     }
   }
 
@@ -354,6 +214,173 @@ export class FieldRenderer extends Renderer {
     return (
       yPosition * (this.canvas.height / VISIBLE_FIELD_TILE_SIZE_PER_CANVAS)
     );
+  }
+}
+
+class SerifRenderer extends Renderer {
+  animationSpeed: number = 5;
+  animationStartTime: number | null = null;
+  field: Field;
+
+  constructor(
+    canvas: HTMLCanvasElement,
+    ctx: CanvasRenderingContext2D,
+    field: Field,
+  ) {
+    super(canvas, ctx);
+    this.field = field;
+  }
+
+  draw(timestamp: number) {
+    const serifLineOffset = this.canvas.width / 20;
+    const serifInnerOffset = serifLineOffset / 4;
+    const serifHeight = this.canvas.height / 3.5;
+    this.ctx.save();
+
+    this.ctx.fillStyle = "	#EEE";
+    this.ctx.strokeStyle = "#000";
+    this.ctx.lineJoin = "round";
+    this.ctx.lineWidth = serifInnerOffset;
+
+    this.ctx.beginPath();
+    this.ctx.rect(
+      serifLineOffset,
+      this.canvas.height - serifLineOffset - serifHeight,
+      this.canvas.width - serifLineOffset * 2,
+      serifHeight,
+    );
+    this.ctx.fill();
+    this.ctx.stroke();
+
+    this.ctx.beginPath();
+    this.ctx.rect(
+      serifLineOffset + serifInnerOffset * 2,
+      this.canvas.height - serifLineOffset - serifHeight + serifInnerOffset * 2,
+      this.canvas.width - serifLineOffset * 2 - serifInnerOffset * 4,
+      serifHeight - serifInnerOffset * 4,
+    );
+    this.ctx.stroke();
+
+    // TODO: これだとセリフアニメーションがループするためなんとかする
+    if (!this.animationStartTime) {
+      this.animationStartTime = timestamp;
+    }
+
+    const elapsed = timestamp - this.animationStartTime;
+    const progress = elapsed / this.animationSpeed / 100;
+
+    if (progress > 1) {
+      this.animationStartTime = null;
+      this.drawSerifParagraph(
+        this.field.serif[0],
+        serifLineOffset,
+        serifInnerOffset,
+        serifHeight,
+      );
+      this.ctx.restore();
+      return;
+    }
+
+    const serifCount = Math.floor(this.field.serif[0].length * progress);
+    const serif = this.field.serif[0].slice(0, serifCount);
+
+    this.drawSerifParagraph(
+      serif,
+      serifLineOffset,
+      serifInnerOffset,
+      serifHeight,
+    );
+    this.ctx.restore();
+  }
+
+  private drawSerifParagraph(
+    serif: string,
+    serifLineOffset: number,
+    serifInnerOffset: number,
+    serifHeight: number,
+  ) {
+    const MAX_TEXT_NUM = 18;
+    function chunkString(str: string): string[] {
+      const result: string[] = [];
+
+      for (let i = 0; i < str.length; i += MAX_TEXT_NUM) {
+        result.push(str.slice(i, i + MAX_TEXT_NUM));
+      }
+
+      return result;
+    }
+
+    const chunkedSerifs = chunkString(serif);
+    this.ctx.font = "bold 12px sans-serif";
+    this.ctx.fillStyle = "#000";
+    for (let i = 0; i < chunkedSerifs.length; i++) {
+      this.ctx.fillText(
+        chunkedSerifs[i],
+        serifLineOffset + serifInnerOffset * 6,
+        this.canvas.height -
+          serifLineOffset -
+          serifHeight +
+          serifInnerOffset * 10 +
+          (i * serifHeight) / 4,
+      );
+    }
+  }
+}
+class EncounterRenderer extends Renderer {
+  field: Field;
+  tileNum: number = VISIBLE_FIELD_TILE_SIZE_PER_CANVAS * 5;
+  tiles: [number, number][] = [];
+  animationSpeed: number = 15;
+  animationStartTime: number | null = null;
+
+  constructor(
+    canvas: HTMLCanvasElement,
+    ctx: CanvasRenderingContext2D,
+    field: Field,
+  ) {
+    super(canvas, ctx);
+    this.field = field;
+  }
+
+  draw(timestamp: number) {
+    function shuffle<T>(items: readonly T[]): T[] {
+      const result = [...items];
+
+      for (let i = result.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [result[i], result[j]] = [result[j], result[i]];
+      }
+
+      return result;
+    }
+
+    if (!this.animationStartTime) {
+      const range = Array.from({ length: this.tileNum }, (_, i) => i);
+      const tiles = shuffle(
+        range.flatMap((y) => range.map((x): [number, number] => [x, y])),
+      );
+      this.tiles = tiles;
+      this.animationStartTime = timestamp;
+    }
+
+    const elapsed = timestamp - this.animationStartTime;
+    const progress = elapsed / this.animationSpeed / 100;
+
+    if (progress > 1) {
+      this.field.markEncounterPokemonAsDone();
+      return;
+    }
+
+    for (let i = 0; i < this.tiles.length * progress; i++) {
+      const tile = this.tiles[i];
+
+      const width = this.canvas.width / this.tileNum;
+      const height = this.canvas.height / this.tileNum;
+      const x = width * tile[0];
+      const y = height * tile[1];
+      this.ctx.fillStyle = "#0C090A";
+      this.ctx.fillRect(x, y, width, height);
+    }
   }
 }
 
