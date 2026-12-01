@@ -1,5 +1,6 @@
 import {
   ALL_FIELD_TILE_SIZE_PER_CANVAS,
+  HERO_TILE_OFFSET,
   VISIBLE_FIELD_TILE_SIZE_PER_CANVAS,
 } from "./constants/field_tile";
 import type { ControllerEvent } from "./controller";
@@ -152,12 +153,11 @@ export class Field {
   private checkFieldEvent() {
     if (this.isEncounterPokemon) return;
 
-    const offset = Math.floor(VISIBLE_FIELD_TILE_SIZE_PER_CANVAS / 2);
     const canEncounterPokemon = this.objects
       .filter(
         (obj) =>
-          obj.xPoint === this.xPoint + offset &&
-          obj.yPoint === this.yPoint + offset,
+          obj.xPoint === this.xPoint + HERO_TILE_OFFSET &&
+          obj.yPoint === this.yPoint + HERO_TILE_OFFSET,
       )
       .some((obj) => obj.canEncounterPokemon);
 
@@ -175,21 +175,17 @@ export class Field {
     const objects: FieldObject[] = [];
     for (let xi = 0; xi < ALL_FIELD_TILE_SIZE_PER_CANVAS; xi++) {
       for (let yi = 0; yi < ALL_FIELD_TILE_SIZE_PER_CANVAS; yi++) {
-        // caution: ALL_FIELD_TILE_SIZE_PER_CANVAS　と VISIBLE_FIELD_TILE_SIZE_PER_CANVAS が変わったら書き換える必要あり
         if (
-          xi === 0 ||
-          yi === 0 ||
-          xi === 1 ||
-          yi === 1 ||
-          xi === ALL_FIELD_TILE_SIZE_PER_CANVAS - 1 ||
-          yi === ALL_FIELD_TILE_SIZE_PER_CANVAS - 1 ||
-          xi === ALL_FIELD_TILE_SIZE_PER_CANVAS - 2 ||
-          yi === ALL_FIELD_TILE_SIZE_PER_CANVAS - 2
+          xi < HERO_TILE_OFFSET ||
+          xi >= ALL_FIELD_TILE_SIZE_PER_CANVAS - HERO_TILE_OFFSET ||
+          yi < HERO_TILE_OFFSET ||
+          yi >= ALL_FIELD_TILE_SIZE_PER_CANVAS - HERO_TILE_OFFSET
         ) {
           objects.push(new BaseBlack(xi, yi));
           continue;
         }
 
+        // caution: 以下はサンプルのため適当
         if (
           xi === Math.floor(ALL_FIELD_TILE_SIZE_PER_CANVAS / 2) &&
           yi == Math.floor(ALL_FIELD_TILE_SIZE_PER_CANVAS / 2)

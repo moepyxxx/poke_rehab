@@ -1,2 +1,5 @@
 export const ALL_FIELD_TILE_SIZE_PER_CANVAS = 9;
 export const VISIBLE_FIELD_TILE_SIZE_PER_CANVAS = 5;
+export const HERO_TILE_OFFSET = Math.floor(
+  VISIBLE_FIELD_TILE_SIZE_PER_CANVAS / 2,
+);
