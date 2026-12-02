@@ -37,7 +37,7 @@ export class Field {
     }
   }
 
-  checkControllerEvent(event: ControllerEvent) {
+  checkControllerEvent(event: ControllerEvent, timestamp: number) {
     if (this.change !== null || this.isEncountingPokemon) return;
 
     switch (event.command) {
@@ -50,6 +50,7 @@ export class Field {
         if (this.yPoint === 0 || !this.checkCanGetThrough("above")) return;
         this.change = "above";
         this.yPoint -= 1;
+        this.animation.start(timestamp);
         return;
       case "below":
         if (this.serif.length > 0) return;
@@ -64,6 +65,7 @@ export class Field {
           return;
         this.change = "below";
         this.yPoint += 1;
+        this.animation.start(timestamp);
         return;
       case "left":
         if (this.serif.length > 0) return;
@@ -74,6 +76,7 @@ export class Field {
         if (this.xPoint === 0 || !this.checkCanGetThrough("left")) return;
         this.change = "left";
         this.xPoint -= 1;
+        this.animation.start(timestamp);
         return;
       case "right":
         if (this.serif.length > 0) return;
@@ -88,6 +91,7 @@ export class Field {
           return;
         this.change = "right";
         this.xPoint += 1;
+        this.animation.start(timestamp);
         return;
       case "explore":
         if (this.serif.length > 0) {

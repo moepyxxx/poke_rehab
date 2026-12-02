@@ -62,10 +62,6 @@ export class FieldRenderer extends Renderer {
       return;
     }
 
-    if (!this.field.animation.startedAt) {
-      this.field.animation.start(timestamp);
-    }
-
     if (this.field.animation.isFinished(timestamp)) {
       this.drawFieldWithoutAnimation(visibleObjects);
     } else {

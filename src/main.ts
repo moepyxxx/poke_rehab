@@ -38,7 +38,7 @@ const setup = () => {
 
   const loop = (timestamp: number) => {
     if (controller.controllerEvent) {
-      field.checkControllerEvent(controller.controllerEvent);
+      field.checkControllerEvent(controller.controllerEvent, timestamp);
       controller.markEventAsDone();
     }
 
