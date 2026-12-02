@@ -62,14 +62,10 @@ export class FieldRenderer extends Renderer {
       return;
     }
 
-    if (this.field.animation.isFinished(timestamp)) {
-      this.drawFieldWithoutAnimation(visibleObjects);
-    } else {
-      this.drawFieldWithAnimation(
-        visibleObjects,
-        this.field.animation.progress(timestamp),
-      );
-    }
+    this.drawFieldWithAnimation(
+      visibleObjects,
+      this.field.animation.progress(timestamp),
+    );
   }
 
   private drawFieldWithoutAnimation(fieldObjects: FieldObject[]) {
