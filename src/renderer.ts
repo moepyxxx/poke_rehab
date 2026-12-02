@@ -208,8 +208,6 @@ export class FieldRenderer extends Renderer {
 }
 
 class SerifRenderer extends Renderer {
-  animationSpeed: number = 5;
-  animationStartTime: number | null = null;
   field: Field;
 
   constructor(
