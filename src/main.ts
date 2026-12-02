@@ -42,20 +42,12 @@ const setup = () => {
       controller.markEventAsDone();
     }
 
-    if (field.isEncounterPokemon) {
+    if (field.encounterAnimation.isFinished(timestamp)) {
       gameStatus.startBattle();
     }
 
     field.update(timestamp);
     renderer.draw(timestamp);
-
-    // TODO: バトル終了
-    // if (field.isEncounterPokemon) {
-    //   renderer.fieldRenderer.encounterAnimationStartTime = null;
-    //   renderer.fieldRenderer.encounterTiles = [];
-    //   field.isEncountingPokemon = false;
-    //   field.isEncounterPokemon = false;
-    // }
 
     requestAnimationFrame(loop);
   };

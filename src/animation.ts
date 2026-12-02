@@ -15,8 +15,12 @@ export class Animation {
     return Math.min((now - this.startedAt) / this.duration, 1);
   }
 
+  isProgress() {
+    return this.startedAt !== null;
+  }
+
   isFinished(now: number) {
-    return this.progress(now) >= 1;
+    return this.startedAt !== null && this.progress(now) >= 1;
   }
 
   reset() {

@@ -45,14 +45,9 @@ export class FieldRenderer extends Renderer {
       return;
     }
 
-    if (this.field.isEncountingPokemon) {
+    if (this.field.encounterAnimation.isProgress()) {
       this.drawFieldWithoutAnimation(visibleObjects);
       this.encounterRenderer.draw(timestamp);
-
-      if (this.field.isEncounterPokemon) {
-        this.ctx.fillStyle = "#0C090A";
-        this.ctx.fillRect(0, 0, this.canvas.width, this.canvas.height);
-      }
 
       return;
     }
@@ -332,11 +327,6 @@ class EncounterRenderer extends Renderer {
         range.flatMap((y) => range.map((x): [number, number] => [x, y])),
       );
       this.tiles = tiles;
-    }
-
-    if (this.field.encounterAnimation.isFinished(timestamp)) {
-      this.field.markEncounterPokemonAsDone();
-      return;
     }
 
     for (

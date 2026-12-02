@@ -16,8 +16,6 @@ export class Field {
   xPoint: number;
   yPoint: number;
   change: Direction | null;
-  isEncountingPokemon: boolean = false;
-  isEncounterPokemon: boolean = false;
   encounterAnimation: Animation = new Animation(1500);
   hero: Hero;
   moveAnimation: Animation = new Animation(500);
@@ -40,7 +38,12 @@ export class Field {
   }
 
   checkControllerEvent(event: ControllerEvent, timestamp: number) {
-    if (this.change !== null || this.isEncountingPokemon) return;
+    if (
+      this.change !== null ||
+      this.serifAnimation.isProgress() ||
+      this.encounterAnimation.isProgress()
+    )
+      return;
 
     switch (event.command) {
       case "above":
@@ -120,11 +123,6 @@ export class Field {
     this.checkFieldEvent(timestamp);
   }
 
-  markEncounterPokemonAsDone() {
-    this.isEncountingPokemon = false;
-    this.isEncounterPokemon = true;
-  }
-
   createVisibleObject() {
     const visibleObjects = [];
 
@@ -182,7 +180,7 @@ export class Field {
   }
 
   private checkFieldEvent(timestamp: number) {
-    if (this.isEncounterPokemon) return;
+    if (this.encounterAnimation.isProgress()) return;
 
     const canEncounterPokemon = this.objects
       .filter(
@@ -193,7 +191,7 @@ export class Field {
       .some((obj) => obj.canEncounterPokemon);
 
     if (canEncounterPokemon) {
-      this.isEncountingPokemon = this.checkIsEncountingPokemon();
+      if (!this.checkIsEncountingPokemon()) return;
       this.encounterAnimation.start(timestamp);
     }
   }
