@@ -18,6 +18,7 @@ export class Field {
   change: Direction | null;
   isEncountingPokemon: boolean = false;
   isEncounterPokemon: boolean = false;
+  encounterAnimation: Animation = new Animation(1500);
   hero: Hero;
   moveAnimation: Animation = new Animation(500);
   serif: string[] = [];
@@ -34,7 +35,7 @@ export class Field {
   update(timestamp: number) {
     if (this.moveAnimation.isFinished(timestamp)) {
       this.moveAnimation.reset();
-      this.markChangeAsDone();
+      this.markChangeAsDone(timestamp);
     }
   }
 
@@ -113,10 +114,10 @@ export class Field {
     }
   }
 
-  private markChangeAsDone() {
+  private markChangeAsDone(timestamp: number) {
     if (this.change === null) return;
     this.change = null;
-    this.checkFieldEvent();
+    this.checkFieldEvent(timestamp);
   }
 
   markEncounterPokemonAsDone() {
@@ -180,7 +181,7 @@ export class Field {
       .every((obj) => obj.canGetThrough);
   }
 
-  private checkFieldEvent() {
+  private checkFieldEvent(timestamp: number) {
     if (this.isEncounterPokemon) return;
 
     const canEncounterPokemon = this.objects
@@ -193,12 +194,13 @@ export class Field {
 
     if (canEncounterPokemon) {
       this.isEncountingPokemon = this.checkIsEncountingPokemon();
+      this.encounterAnimation.start(timestamp);
     }
   }
 
   private checkIsEncountingPokemon() {
-    // return Math.random() < 0.3;
-    return false;
+    return Math.random() < 0.3;
+    // return false;
   }
 
   private createObjects() {

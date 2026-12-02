@@ -301,8 +301,6 @@ class EncounterRenderer extends Renderer {
   field: Field;
   tileNum: number = VISIBLE_FIELD_TILE_SIZE_PER_CANVAS * 5;
   tiles: [number, number][] = [];
-  animationSpeed: number = 15;
-  animationStartTime: number | null = null;
 
   constructor(
     canvas: HTMLCanvasElement,
@@ -325,24 +323,27 @@ class EncounterRenderer extends Renderer {
       return result;
     }
 
-    if (!this.animationStartTime) {
+    if (
+      this.field.encounterAnimation.progress(timestamp) > 0 &&
+      this.tiles.length === 0
+    ) {
       const range = Array.from({ length: this.tileNum }, (_, i) => i);
       const tiles = shuffle(
         range.flatMap((y) => range.map((x): [number, number] => [x, y])),
       );
       this.tiles = tiles;
-      this.animationStartTime = timestamp;
     }
 
-    const elapsed = timestamp - this.animationStartTime;
-    const progress = elapsed / this.animationSpeed / 100;
-
-    if (progress > 1) {
+    if (this.field.encounterAnimation.isFinished(timestamp)) {
       this.field.markEncounterPokemonAsDone();
       return;
     }
 
-    for (let i = 0; i < this.tiles.length * progress; i++) {
+    for (
+      let i = 0;
+      i < this.tiles.length * this.field.encounterAnimation.progress(timestamp);
+      i++
+    ) {
       const tile = this.tiles[i];
 
       const width = this.canvas.width / this.tileNum;
