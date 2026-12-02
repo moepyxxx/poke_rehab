@@ -19,8 +19,9 @@ export class Field {
   isEncountingPokemon: boolean = false;
   isEncounterPokemon: boolean = false;
   hero: Hero;
+  moveAnimation: Animation = new Animation(500);
   serif: string[] = [];
-  animation: Animation = new Animation(500);
+  serifAnimation: Animation = new Animation(1500);
 
   constructor(startXPoint: number, startYPoint: number, hero: Hero) {
     this.objects = this.createObjects();
@@ -31,8 +32,8 @@ export class Field {
   }
 
   update(timestamp: number) {
-    if (this.animation.isFinished(timestamp)) {
-      this.animation.reset();
+    if (this.moveAnimation.isFinished(timestamp)) {
+      this.moveAnimation.reset();
       this.markChangeAsDone();
     }
   }
@@ -50,7 +51,7 @@ export class Field {
         if (this.yPoint === 0 || !this.checkCanGetThrough("above")) return;
         this.change = "above";
         this.yPoint -= 1;
-        this.animation.start(timestamp);
+        this.moveAnimation.start(timestamp);
         return;
       case "below":
         if (this.serif.length > 0) return;
@@ -65,7 +66,7 @@ export class Field {
           return;
         this.change = "below";
         this.yPoint += 1;
-        this.animation.start(timestamp);
+        this.moveAnimation.start(timestamp);
         return;
       case "left":
         if (this.serif.length > 0) return;
@@ -76,7 +77,7 @@ export class Field {
         if (this.xPoint === 0 || !this.checkCanGetThrough("left")) return;
         this.change = "left";
         this.xPoint -= 1;
-        this.animation.start(timestamp);
+        this.moveAnimation.start(timestamp);
         return;
       case "right":
         if (this.serif.length > 0) return;
@@ -91,11 +92,12 @@ export class Field {
           return;
         this.change = "right";
         this.xPoint += 1;
-        this.animation.start(timestamp);
+        this.moveAnimation.start(timestamp);
         return;
       case "explore":
         if (this.serif.length > 0) {
           this.serif = this.serif.slice(1);
+          this.serifAnimation.start(timestamp);
           return;
         }
         const next = this.nextPoint(this.hero.direction);
@@ -105,6 +107,7 @@ export class Field {
           .forEach((behaviors) => {
             if (behaviors === null) return;
             this.serif.push(...behaviors);
+            this.serifAnimation.start(timestamp);
           });
         return;
     }

@@ -64,7 +64,7 @@ export class FieldRenderer extends Renderer {
 
     this.drawFieldWithAnimation(
       visibleObjects,
-      this.field.animation.progress(timestamp),
+      this.field.moveAnimation.progress(timestamp),
     );
   }
 
@@ -251,27 +251,10 @@ class SerifRenderer extends Renderer {
     );
     this.ctx.stroke();
 
-    // TODO: これだとセリフアニメーションがループするためなんとかする
-    if (!this.animationStartTime) {
-      this.animationStartTime = timestamp;
-    }
-
-    const elapsed = timestamp - this.animationStartTime;
-    const progress = elapsed / this.animationSpeed / 100;
-
-    if (progress > 1) {
-      this.animationStartTime = null;
-      this.drawSerifParagraph(
-        this.field.serif[0],
-        serifLineOffset,
-        serifInnerOffset,
-        serifHeight,
-      );
-      this.ctx.restore();
-      return;
-    }
-
-    const serifCount = Math.floor(this.field.serif[0].length * progress);
+    const serifCount = Math.floor(
+      this.field.serif[0].length *
+        this.field.serifAnimation.progress(timestamp),
+    );
     const serif = this.field.serif[0].slice(0, serifCount);
 
     this.drawSerifParagraph(
