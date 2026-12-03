@@ -2,6 +2,7 @@ import {
   HERO_TILE_OFFSET,
   VISIBLE_FIELD_TILE_SIZE_PER_CANVAS,
 } from "./constants/field_tile";
+import { easeInOutCubic, soften } from "./easing";
 import type { Field, FieldObject } from "./field";
 import type { GameStatus } from "./gameStatus";
 import type { Hero } from "./human";
@@ -73,6 +74,7 @@ export class FieldRenderer extends Renderer {
     fieldObjects: FieldObject[],
     progress: number,
   ) {
+    const easeInOutProgress = soften(easeInOutCubic, 0.3)(progress);
     const added = [];
     const translate: [number, number] = [0, 0];
     switch (this.field.change) {
@@ -90,7 +92,7 @@ export class FieldRenderer extends Renderer {
           );
           translate[0] =
             (this.canvas.width / VISIBLE_FIELD_TILE_SIZE_PER_CANVAS) *
-            (1 - progress);
+            (1 - easeInOutProgress);
         }
         break;
       case "left":
@@ -109,7 +111,7 @@ export class FieldRenderer extends Renderer {
           );
           translate[0] = -(
             (this.canvas.width / VISIBLE_FIELD_TILE_SIZE_PER_CANVAS) *
-            (1 - progress)
+            (1 - easeInOutProgress)
           );
         }
         break;
@@ -127,7 +129,7 @@ export class FieldRenderer extends Renderer {
           );
           translate[1] =
             (this.canvas.height / VISIBLE_FIELD_TILE_SIZE_PER_CANVAS) *
-            (1 - progress);
+            (1 - easeInOutProgress);
         }
         break;
       case "above":
@@ -146,7 +148,7 @@ export class FieldRenderer extends Renderer {
           );
           translate[1] = -(
             (this.canvas.height / VISIBLE_FIELD_TILE_SIZE_PER_CANVAS) *
-            (1 - progress)
+            (1 - easeInOutProgress)
           );
         }
         break;
