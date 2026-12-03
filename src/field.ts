@@ -9,6 +9,7 @@ import {
 } from "./constants/field_tile";
 import type { ControllerEvent } from "./controller";
 import type { Hero } from "./human";
+import { getImage } from "./image";
 import type { Direction } from "./types/direction";
 
 export class Field {
@@ -248,8 +249,7 @@ export abstract class FieldObject {
   ) {
     this.xPoint = xPoint;
     this.yPoint = yPoint;
-    this.image = new Image();
-    this.image.src = src;
+    this.image = getImage(src);
     this.canEncounterPokemon = canEncounterPokemon ?? false;
     this.canGetThrough = canGetThrough ?? true;
     this.behavior = behavior ?? null;

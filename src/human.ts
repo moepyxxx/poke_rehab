@@ -1,3 +1,4 @@
+import { getImage } from "./image";
 import type { Direction } from "./types/direction";
 abstract class Person {
   aboveImage: HTMLImageElement;
@@ -13,15 +14,10 @@ abstract class Person {
     rightSrc: string,
     initialDirection: Direction,
   ) {
-    this.aboveImage = new Image();
-    this.aboveImage.src = aboveSrc;
-    this.belowImage = new Image();
-    this.belowImage.src = belowSrc;
-    this.leftImage = new Image();
-    this.leftImage.src = leftSrc;
-    this.rightImage = new Image();
-    this.rightImage.src = rightSrc;
-
+    this.aboveImage = getImage(aboveSrc);
+    this.belowImage = getImage(belowSrc);
+    this.leftImage = getImage(leftSrc);
+    this.rightImage = getImage(rightSrc);
     this.direction = initialDirection;
   }
 }

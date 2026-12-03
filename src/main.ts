@@ -4,6 +4,7 @@ import { Controller } from "./controller.ts";
 import { MainRenderer } from "./renderer.ts";
 import { Hero } from "./human.ts";
 import { GameStatus } from "./gameStatus.ts";
+import { ALL_IMAGE_SRCS, loadImage } from "./image.ts";
 
 document.querySelector<HTMLDivElement>("#app")!.innerHTML = `
 <section class="main">
@@ -13,11 +14,13 @@ document.querySelector<HTMLDivElement>("#app")!.innerHTML = `
  
 `;
 
-const setup = () => {
+const setup = async () => {
   const canvas = document.querySelector<HTMLCanvasElement>("#screen");
   if (!canvas) return;
   const ctx = canvas.getContext("2d");
   if (!ctx) return;
+
+  await Promise.all(ALL_IMAGE_SRCS.map(loadImage));
 
   const controller = new Controller();
 
@@ -51,8 +54,8 @@ const setup = () => {
 
     requestAnimationFrame(loop);
   };
-  // 画像ロードを待つため
-  setTimeout(() => requestAnimationFrame(loop), 1000);
+
+  requestAnimationFrame(loop);
 };
 
 setup();
