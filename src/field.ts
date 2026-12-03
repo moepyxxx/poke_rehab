@@ -35,15 +35,13 @@ export class Field {
       this.moveAnimation.reset();
       this.markChangeAsDone(timestamp);
     }
+    if (this.encounterAnimation.isFinished(timestamp)) {
+      this.encounterAnimation.reset();
+    }
   }
 
   checkControllerEvent(event: ControllerEvent, timestamp: number) {
-    if (
-      this.change !== null ||
-      this.serifAnimation.isProgress() ||
-      this.encounterAnimation.isProgress()
-    )
-      return;
+    if (this.change !== null || this.encounterAnimation.isProgress()) return;
 
     switch (event.command) {
       case "above":

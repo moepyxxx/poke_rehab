@@ -318,6 +318,11 @@ class EncounterRenderer extends Renderer {
       return result;
     }
 
+    if (this.field.encounterAnimation.isFinished(timestamp)) {
+      this.tiles = [];
+      return;
+    }
+
     if (
       this.field.encounterAnimation.progress(timestamp) > 0 &&
       this.tiles.length === 0
