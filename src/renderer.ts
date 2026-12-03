@@ -298,6 +298,7 @@ class EncounterRenderer extends Renderer {
   field: Field;
   tileNum: number = VISIBLE_FIELD_TILE_SIZE_PER_CANVAS * 5;
   tiles: [number, number][] = [];
+  tileCreatedTimestamp: number | null = null;
 
   constructor(
     canvas: HTMLCanvasElement,
@@ -320,20 +321,17 @@ class EncounterRenderer extends Renderer {
       return result;
     }
 
-    if (this.field.encounterAnimation.isFinished(timestamp)) {
-      this.tiles = [];
-      return;
-    }
-
     if (
-      this.field.encounterAnimation.progress(timestamp) > 0 &&
-      this.tiles.length === 0
+      (this.field.encounterAnimation.isProgress() && this.tiles.length === 0) ||
+      (this.tileCreatedTimestamp !== null &&
+        this.field.encounterAnimation.startedAt !== this.tileCreatedTimestamp)
     ) {
       const range = Array.from({ length: this.tileNum }, (_, i) => i);
       const tiles = shuffle(
         range.flatMap((y) => range.map((x): [number, number] => [x, y])),
       );
       this.tiles = tiles;
+      this.tileCreatedTimestamp = timestamp;
     }
 
     for (
