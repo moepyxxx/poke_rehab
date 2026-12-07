@@ -3,7 +3,8 @@ import {
   VISIBLE_FIELD_TILE_SIZE_PER_CANVAS,
 } from "./constants/field_tile";
 import { easeInOutCubic, soften } from "./easing";
-import type { Field, FieldObject } from "./field";
+import type { Field } from "./field";
+import type { FieldObject } from "./fieldObject";
 import type { GameStatus } from "./gameStatus";
 import type { Hero } from "./human";
 

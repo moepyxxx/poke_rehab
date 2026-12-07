@@ -8,8 +8,14 @@ import {
   VISIBLE_FIELD_TILE_SIZE_PER_CANVAS,
 } from "./constants/field_tile";
 import type { ControllerEvent } from "./controller";
+import {
+  BaseBlack,
+  BaseGrass,
+  ItemGrass,
+  ItemSignBoard,
+  type FieldObject,
+} from "./fieldObject";
 import type { Hero } from "./human";
-import { getImage } from "./image";
 import type { Direction } from "./types/direction";
 
 export class Field {
@@ -228,56 +234,5 @@ export class Field {
       }
     }
     return objects;
-  }
-}
-
-export abstract class FieldObject {
-  xPoint: number;
-  yPoint: number;
-  image: HTMLImageElement;
-  canEncounterPokemon: boolean;
-  canGetThrough: boolean;
-  behavior: string[] | null;
-
-  constructor(
-    xPoint: number,
-    yPoint: number,
-    src: string,
-    canEncounterPokemon?: boolean,
-    canGetThrough?: boolean,
-    behavior?: string[],
-  ) {
-    this.xPoint = xPoint;
-    this.yPoint = yPoint;
-    this.image = getImage(src);
-    this.canEncounterPokemon = canEncounterPokemon ?? false;
-    this.canGetThrough = canGetThrough ?? true;
-    this.behavior = behavior ?? null;
-  }
-}
-
-class ItemGrass extends FieldObject {
-  constructor(x: number, y: number) {
-    super(x, y, "./src/assets/item_grass.svg", true);
-  }
-}
-class ItemSignBoard extends FieldObject {
-  constructor(x: number, y: number) {
-    super(x, y, "./src/assets/item/sign_board.svg", false, false, [
-      "きょうの　ごはんは　カレーにしてみることにしました",
-      "あしたの　ごはんは　とんかつだよ",
-    ]);
-  }
-}
-
-class BaseBlack extends FieldObject {
-  constructor(x: number, y: number) {
-    super(x, y, "./src/assets/base_black.svg");
-  }
-}
-
-class BaseGrass extends FieldObject {
-  constructor(x: number, y: number) {
-    super(x, y, "./src/assets/base_grass.svg");
   }
 }
