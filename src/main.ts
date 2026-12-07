@@ -1,7 +1,7 @@
 import "./style.css";
 import { Field } from "./field.ts";
 import { Controller } from "./controller.ts";
-import { MainRenderer } from "./renderer.ts";
+import { MainRenderer } from "./renderer/mainRenderer.ts";
 import { Hero } from "./human.ts";
 import { GameStatus } from "./gameStatus.ts";
 import { ALL_IMAGE_SRCS, loadImage } from "./image.ts";
