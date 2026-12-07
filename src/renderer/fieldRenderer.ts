@@ -53,7 +53,9 @@ export class FieldRenderer extends Renderer {
       visibleObjects,
       this.field.moveAnimation.progress(timestamp),
     );
-    this.heroRenderer.draw();
+    this.field.moveAnimation.progress(timestamp) < 0.5
+      ? this.heroRenderer.draw("FIRST")
+      : this.heroRenderer.draw("SECOND");
   }
 
   private drawFieldWithoutAnimation(fieldObjects: FieldObject[]) {

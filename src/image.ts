@@ -6,9 +6,17 @@ export const ALL_IMAGE_SRCS = [
   "./src/assets/base_black.svg",
   "./src/assets/item/sign_board.svg",
   "./src/assets/human/hero/above.svg",
+  "./src/assets/human/hero/above_move_1.svg",
+  "./src/assets/human/hero/above_move_2.svg",
   "./src/assets/human/hero/below.svg",
+  "./src/assets/human/hero/below_move_1.svg",
+  "./src/assets/human/hero/below_move_2.svg",
   "./src/assets/human/hero/left.svg",
+  "./src/assets/human/hero/left_move_1.svg",
+  "./src/assets/human/hero/left_move_2.svg",
   "./src/assets/human/hero/right.svg",
+  "./src/assets/human/hero/right_move_1.svg",
+  "./src/assets/human/hero/right_move_2.svg",
 ];
 
 export function loadImage(src: string): Promise<HTMLImageElement> {

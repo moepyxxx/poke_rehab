@@ -202,8 +202,8 @@ export class Field {
   }
 
   private checkIsEncountingPokemon() {
-    return Math.random() < 0.3;
-    // return false;
+    // return Math.random() < 0.3;
+    return false;
   }
 
   private createObjects() {

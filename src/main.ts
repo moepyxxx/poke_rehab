@@ -29,9 +29,17 @@ const setup = async () => {
     0,
     new Hero(
       "./src/assets/human/hero/above.svg",
+      "./src/assets/human/hero/above_move_1.svg",
+      "./src/assets/human/hero/above_move_2.svg",
       "./src/assets/human/hero/below.svg",
+      "./src/assets/human/hero/below_move_1.svg",
+      "./src/assets/human/hero/below_move_2.svg",
       "./src/assets/human/hero/left.svg",
+      "./src/assets/human/hero/left_move_1.svg",
+      "./src/assets/human/hero/left_move_2.svg",
       "./src/assets/human/hero/right.svg",
+      "./src/assets/human/hero/right_move_1.svg",
+      "./src/assets/human/hero/right_move_2.svg",
       "below",
     ),
   );

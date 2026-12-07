@@ -5,8 +5,11 @@ import {
 import type { Hero } from "../human";
 import { Renderer } from "./renderer";
 
+type HeroMove = "FIRST" | "SECOND";
+
 export class HeroRenderer extends Renderer {
   hero: Hero;
+
   constructor(
     canvas: HTMLCanvasElement,
     ctx: CanvasRenderingContext2D,
@@ -16,20 +19,60 @@ export class HeroRenderer extends Renderer {
     this.hero = hero;
   }
 
-  draw() {
+  draw(move?: HeroMove) {
     let img;
     switch (this.hero.direction) {
       case "above":
-        img = this.hero.aboveImage;
+        switch (move) {
+          case "FIRST":
+            img = this.hero.aboveMoveFirstImage;
+            break;
+          case "SECOND":
+            img = this.hero.aboveMoveSecondImage;
+            break;
+          default:
+            img = this.hero.aboveImage;
+            break;
+        }
         break;
       case "below":
-        img = this.hero.belowImage;
+        switch (move) {
+          case "FIRST":
+            img = this.hero.belowMoveFirstImage;
+            break;
+          case "SECOND":
+            img = this.hero.belowMoveSecondImage;
+            break;
+          default:
+            img = this.hero.belowImage;
+            break;
+        }
         break;
       case "left":
-        img = this.hero.leftImage;
+        switch (move) {
+          case "FIRST":
+            img = this.hero.leftMoveFirstImage;
+            break;
+          case "SECOND":
+            img = this.hero.leftMoveSecondImage;
+            break;
+          default:
+            img = this.hero.leftImage;
+            break;
+        }
         break;
       case "right":
-        img = this.hero.rightImage;
+        switch (move) {
+          case "FIRST":
+            img = this.hero.rightMoveFirstImage;
+            break;
+          case "SECOND":
+            img = this.hero.rightMoveSecondImage;
+            break;
+          default:
+            img = this.hero.rightImage;
+            break;
+        }
         break;
     }
 
