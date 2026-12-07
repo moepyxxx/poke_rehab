@@ -1,11 +1,9 @@
 import type { Field } from "../field";
 import type { GameStatus } from "../gameStatus";
 import { FieldRenderer } from "./fieldRenderer";
-import { HeroRenderer } from "./heroRenderer";
 import { Renderer } from "./renderer";
 
 export class MainRenderer extends Renderer {
-  heroRenderer: HeroRenderer;
   fieldRenderer: FieldRenderer;
   gameStatus: GameStatus;
 
@@ -16,7 +14,6 @@ export class MainRenderer extends Renderer {
     gameStatus: GameStatus,
   ) {
     super(canvas, ctx);
-    this.heroRenderer = new HeroRenderer(canvas, ctx, field.hero);
     this.fieldRenderer = new FieldRenderer(canvas, ctx, field);
     this.gameStatus = gameStatus;
   }
@@ -26,7 +23,6 @@ export class MainRenderer extends Renderer {
 
     if (this.gameStatus.getScene() === "expedition") {
       this.fieldRenderer.draw(timestamp);
-      this.heroRenderer.draw();
       return;
     }
 

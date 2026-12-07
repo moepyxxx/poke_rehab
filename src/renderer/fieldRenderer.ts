@@ -3,11 +3,13 @@ import { easeInOutCubic, soften } from "../easing";
 import type { Field } from "../field";
 import type { FieldObject } from "../fieldObject";
 import { EncounterRenderer } from "./encounterRenderer";
+import { HeroRenderer } from "./heroRenderer";
 import { Renderer } from "./renderer";
 import { SerifRenderer } from "./serifRenderer";
 
 export class FieldRenderer extends Renderer {
   field: Field;
+  heroRenderer: HeroRenderer;
   serifRenderer: SerifRenderer;
   encounterRenderer: EncounterRenderer;
 
@@ -18,6 +20,7 @@ export class FieldRenderer extends Renderer {
   ) {
     super(canvas, ctx);
     this.field = field;
+    this.heroRenderer = new HeroRenderer(canvas, ctx, field.hero);
     this.serifRenderer = new SerifRenderer(canvas, ctx, field);
     this.encounterRenderer = new EncounterRenderer(canvas, ctx, field);
   }
@@ -27,12 +30,14 @@ export class FieldRenderer extends Renderer {
 
     if (this.field.serif.length > 0) {
       this.drawFieldWithoutAnimation(visibleObjects);
+      this.heroRenderer.draw();
       this.serifRenderer.draw(timestamp);
       return;
     }
 
     if (this.field.encounterAnimation.isProgress()) {
       this.drawFieldWithoutAnimation(visibleObjects);
+      this.heroRenderer.draw();
       this.encounterRenderer.draw(timestamp);
 
       return;
@@ -40,6 +45,7 @@ export class FieldRenderer extends Renderer {
 
     if (this.field.change === null) {
       this.drawFieldWithoutAnimation(visibleObjects);
+      this.heroRenderer.draw();
       return;
     }
 
@@ -47,6 +53,7 @@ export class FieldRenderer extends Renderer {
       visibleObjects,
       this.field.moveAnimation.progress(timestamp),
     );
+    this.heroRenderer.draw();
   }
 
   private drawFieldWithoutAnimation(fieldObjects: FieldObject[]) {
