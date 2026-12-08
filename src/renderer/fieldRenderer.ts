@@ -1,8 +1,9 @@
 import { VISIBLE_FIELD_TILE_SIZE_PER_CANVAS } from "../constants/field_tile";
 import { easeInOutCubic, soften } from "../easing";
 import type { Field } from "../field";
-import type { FieldObject } from "../fieldObject";
+import { ItemGrass, type FieldObject } from "../fieldObject";
 import { EncounterRenderer } from "./encounterRenderer";
+import { FieldObjectRenderer, ItemGrassRenderer } from "./fieldObjectRenderer";
 import { HeroRenderer } from "./heroRenderer";
 import { Renderer } from "./renderer";
 import { SerifRenderer } from "./serifRenderer";
@@ -158,33 +159,22 @@ export class FieldRenderer extends Renderer {
 
   private drawFieldObjects(objects: FieldObject[]) {
     objects.forEach((obj) => {
-      this.drawFieldObject(
-        obj,
+      this.createObjectRenderer(obj).draw(
         this.calculateXPosition(this.field.xPoint),
         this.calculateYPosition(this.field.yPoint),
       );
     });
   }
 
-  private drawFieldObject(
-    fieldObject: FieldObject,
-    offsetX?: number,
-    offsetY?: number,
-  ) {
-    const x =
-      fieldObject.xPoint *
-      (this.canvas.width / VISIBLE_FIELD_TILE_SIZE_PER_CANVAS);
-    const y =
-      fieldObject.yPoint *
-      (this.canvas.height / VISIBLE_FIELD_TILE_SIZE_PER_CANVAS);
-
-    this.ctx.drawImage(
-      fieldObject.image,
-      offsetX ? x - offsetX : x,
-      offsetY ? y - offsetY : y,
-      this.canvas.width / VISIBLE_FIELD_TILE_SIZE_PER_CANVAS,
-      this.canvas.height / VISIBLE_FIELD_TILE_SIZE_PER_CANVAS,
-    );
+  private createObjectRenderer(fieldObject: FieldObject): FieldObjectRenderer {
+    if (fieldObject instanceof ItemGrass)
+      return new ItemGrassRenderer(
+        this.canvas,
+        this.ctx,
+        fieldObject,
+        this.field,
+      );
+    return new FieldObjectRenderer(this.canvas, this.ctx, fieldObject);
   }
 
   private calculateXPosition(xPosition: number) {
