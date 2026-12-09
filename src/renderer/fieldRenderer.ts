@@ -52,10 +52,7 @@ export class FieldRenderer extends Renderer {
       return;
     }
 
-    this.drawFieldWithAnimation(
-      visibleObjects,
-      this.field.moveAnimation.progress(timestamp),
-    );
+    this.drawFieldWithAnimation(visibleObjects, timestamp);
     this.field.moveAnimation.progress(timestamp) < 0.5
       ? this.heroRenderer.draw("FIRST")
       : this.heroRenderer.draw("SECOND");
@@ -69,9 +66,12 @@ export class FieldRenderer extends Renderer {
 
   private drawFieldWithAnimation(
     fieldObjects: FieldObject[],
-    progress: number,
+    timestamp: number,
   ) {
-    const easeInOutProgress = soften(easeInOutCubic, 0.3)(progress);
+    const easeInOutProgress = soften(
+      easeInOutCubic,
+      0.3,
+    )(this.field.moveAnimation.progress(timestamp));
     const added = [];
     const translate: [number, number] = [0, 0];
     switch (this.field.change) {
@@ -155,17 +155,18 @@ export class FieldRenderer extends Renderer {
 
     this.ctx.save();
     this.ctx.translate(...translate);
-    this.drawFieldObjects(objects);
+    this.drawFieldObjects(objects, timestamp);
     this.ctx.restore();
   }
 
-  private drawFieldObjects(objects: FieldObject[]) {
+  private drawFieldObjects(objects: FieldObject[], timestamp?: number) {
     this.fieldObjectRenderers
       .filter((renderer) => objects.includes(renderer.fieldObject))
       .forEach((renderer) =>
         renderer.draw(
           this.calculateXPosition(this.field.xPoint),
           this.calculateYPosition(this.field.yPoint),
+          timestamp,
         ),
       );
   }

@@ -46,6 +46,7 @@ export class FieldObjectRenderer extends Renderer {
   }
 }
 
+const SHADOW_FACTOR = 0.5;
 export class ItemGrassRenderer extends FieldObjectRenderer {
   field: Field;
   shadowGrassImage: HTMLCanvasElement;
@@ -58,10 +59,10 @@ export class ItemGrassRenderer extends FieldObjectRenderer {
   ) {
     super(canvas, ctx, fieldObject);
     this.field = field;
-    this.shadowGrassImage = this.createShadowGrass();
+    this.shadowGrassImage = this.createShadowGrass(SHADOW_FACTOR);
   }
 
-  private createShadowGrass() {
+  private createShadowGrass(factor: number) {
     const canvas = document.createElement("canvas");
     canvas.width = canvas.height =
       this.canvas.width / VISIBLE_FIELD_TILE_SIZE_PER_CANVAS;
@@ -80,9 +81,9 @@ export class ItemGrassRenderer extends FieldObjectRenderer {
       this.canvas.height / VISIBLE_FIELD_TILE_SIZE_PER_CANVAS,
     );
     for (let i = 0; i < image.data.length; i += 4) {
-      image.data[i] *= 0.5; // R
-      image.data[i + 1] *= 0.5; // G
-      image.data[i + 2] *= 0.5; // B
+      image.data[i] *= factor; // R
+      image.data[i + 1] *= factor; // G
+      image.data[i + 2] *= factor; // B
     }
     ctx.putImageData(image, 0, 0);
     return canvas;
@@ -96,16 +97,50 @@ export class ItemGrassRenderer extends FieldObjectRenderer {
       this.fieldObject.xPoint === this.field.xPoint + HERO_TILE_OFFSET &&
       this.fieldObject.yPoint === this.field.yPoint + HERO_TILE_OFFSET
     ) {
-      this.ctx.drawImage(
-        this.shadowGrassImage,
+      if (timestamp) {
+        if (!this.fieldObject.animation) {
+          this.drawShadowGrassImage(
+            offsetX ? x - offsetX : x,
+            offsetY ? y - offsetY : y,
+          );
+          console.error(
+            "[error] タイムスタンプが渡されているがアニメーションが存在しません",
+          );
+          return;
+        }
+        const factor =
+          1 - SHADOW_FACTOR * this.fieldObject.animation.progress(timestamp);
+
+        this.shadowGrassImage = this.createShadowGrass(factor);
+        this.drawShadowGrassImage(
+          offsetX ? x - offsetX : x,
+          offsetY ? y - offsetY : y,
+        );
+        return;
+      }
+
+      if (this.fieldObject.animation) {
+        this.fieldObject.animation = null;
+        this.shadowGrassImage = this.createShadowGrass(SHADOW_FACTOR);
+      }
+
+      this.drawShadowGrassImage(
         offsetX ? x - offsetX : x,
         offsetY ? y - offsetY : y,
-        this.canvas.width / VISIBLE_FIELD_TILE_SIZE_PER_CANVAS,
-        this.canvas.height / VISIBLE_FIELD_TILE_SIZE_PER_CANVAS,
       );
       return;
     }
 
     super.draw(offsetX, offsetY);
+  }
+
+  private drawShadowGrassImage(x: number, y: number) {
+    this.ctx.drawImage(
+      this.shadowGrassImage,
+      x,
+      y,
+      this.canvas.width / VISIBLE_FIELD_TILE_SIZE_PER_CANVAS,
+      this.canvas.height / VISIBLE_FIELD_TILE_SIZE_PER_CANVAS,
+    );
   }
 }

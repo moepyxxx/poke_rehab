@@ -60,7 +60,7 @@ export class Field {
         if (this.yPoint === 0 || !this.checkCanGetThrough("above")) return;
         this.change = "above";
         this.yPoint -= 1;
-        this.moveAnimation.start(timestamp);
+        this.move(timestamp);
         return;
       case "below":
         if (this.serif.length > 0) return;
@@ -75,7 +75,7 @@ export class Field {
           return;
         this.change = "below";
         this.yPoint += 1;
-        this.moveAnimation.start(timestamp);
+        this.move(timestamp);
         return;
       case "left":
         if (this.serif.length > 0) return;
@@ -86,7 +86,7 @@ export class Field {
         if (this.xPoint === 0 || !this.checkCanGetThrough("left")) return;
         this.change = "left";
         this.xPoint -= 1;
-        this.moveAnimation.start(timestamp);
+        this.move(timestamp);
         return;
       case "right":
         if (this.serif.length > 0) return;
@@ -101,7 +101,7 @@ export class Field {
           return;
         this.change = "right";
         this.xPoint += 1;
-        this.moveAnimation.start(timestamp);
+        this.move(timestamp);
         return;
       case "explore":
         if (this.serif.length > 0) {
@@ -120,6 +120,13 @@ export class Field {
           });
         return;
     }
+  }
+
+  private move(timestamp: number) {
+    this.moveAnimation.start(timestamp);
+    this.objects
+      .filter((obj) => obj instanceof ItemGrass)
+      .forEach((obj) => obj.animation?.start(timestamp));
   }
 
   private markChangeAsDone(timestamp: number) {
