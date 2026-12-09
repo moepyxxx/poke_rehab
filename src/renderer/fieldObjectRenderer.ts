@@ -48,6 +48,7 @@ export class FieldObjectRenderer extends Renderer {
 
 export class ItemGrassRenderer extends FieldObjectRenderer {
   field: Field;
+  shadowGrassImage: HTMLCanvasElement;
 
   constructor(
     canvas: HTMLCanvasElement,
@@ -57,6 +58,34 @@ export class ItemGrassRenderer extends FieldObjectRenderer {
   ) {
     super(canvas, ctx, fieldObject);
     this.field = field;
+    this.shadowGrassImage = this.createShadowGrass();
+  }
+
+  private createShadowGrass() {
+    const canvas = document.createElement("canvas");
+    canvas.width = canvas.height =
+      this.canvas.width / VISIBLE_FIELD_TILE_SIZE_PER_CANVAS;
+    const ctx = canvas.getContext("2d")!;
+    ctx.drawImage(
+      this.fieldObject.image,
+      0,
+      0,
+      this.canvas.width / VISIBLE_FIELD_TILE_SIZE_PER_CANVAS,
+      this.canvas.height / VISIBLE_FIELD_TILE_SIZE_PER_CANVAS,
+    );
+    const image = ctx.getImageData(
+      0,
+      0,
+      this.canvas.width / VISIBLE_FIELD_TILE_SIZE_PER_CANVAS,
+      this.canvas.height / VISIBLE_FIELD_TILE_SIZE_PER_CANVAS,
+    );
+    for (let i = 0; i < image.data.length; i += 4) {
+      image.data[i] *= 0.5; // R
+      image.data[i + 1] *= 0.5; // G
+      image.data[i + 2] *= 0.5; // B
+    }
+    ctx.putImageData(image, 0, 0);
+    return canvas;
   }
 
   draw(offsetX?: number, offsetY?: number, timestamp?: number) {
@@ -67,31 +96,8 @@ export class ItemGrassRenderer extends FieldObjectRenderer {
       this.fieldObject.xPoint === this.field.xPoint + HERO_TILE_OFFSET &&
       this.fieldObject.yPoint === this.field.yPoint + HERO_TILE_OFFSET
     ) {
-      const offScreenCanvas = document.createElement("canvas");
-      offScreenCanvas.width = offScreenCanvas.height = 60;
-      const ctx = offScreenCanvas.getContext("2d")!;
-      ctx.drawImage(
-        this.fieldObject.image,
-        0,
-        0,
-        this.canvas.width / VISIBLE_FIELD_TILE_SIZE_PER_CANVAS,
-        this.canvas.height / VISIBLE_FIELD_TILE_SIZE_PER_CANVAS,
-      );
-      const image = ctx.getImageData(
-        0,
-        0,
-        this.canvas.width / VISIBLE_FIELD_TILE_SIZE_PER_CANVAS,
-        this.canvas.height / VISIBLE_FIELD_TILE_SIZE_PER_CANVAS,
-      );
-      for (let i = 0; i < image.data.length; i += 4) {
-        image.data[i] *= 0.5; // R
-        image.data[i + 1] *= 0.5; // G
-        image.data[i + 2] *= 0.5; // B
-      }
-      ctx.putImageData(image, 0, 0);
-
       this.ctx.drawImage(
-        offScreenCanvas,
+        this.shadowGrassImage,
         offsetX ? x - offsetX : x,
         offsetY ? y - offsetY : y,
         this.canvas.width / VISIBLE_FIELD_TILE_SIZE_PER_CANVAS,
