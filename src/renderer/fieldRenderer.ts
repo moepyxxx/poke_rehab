@@ -13,6 +13,7 @@ export class FieldRenderer extends Renderer {
   heroRenderer: HeroRenderer;
   serifRenderer: SerifRenderer;
   encounterRenderer: EncounterRenderer;
+  fieldObjectRenderers: FieldObjectRenderer[];
 
   constructor(
     canvas: HTMLCanvasElement,
@@ -24,6 +25,7 @@ export class FieldRenderer extends Renderer {
     this.heroRenderer = new HeroRenderer(canvas, ctx, field.hero);
     this.serifRenderer = new SerifRenderer(canvas, ctx, field);
     this.encounterRenderer = new EncounterRenderer(canvas, ctx, field);
+    this.fieldObjectRenderers = this.createObjectRenderers();
   }
 
   draw(timestamp: number) {
@@ -158,23 +160,27 @@ export class FieldRenderer extends Renderer {
   }
 
   private drawFieldObjects(objects: FieldObject[]) {
-    objects.forEach((obj) => {
-      this.createObjectRenderer(obj).draw(
-        this.calculateXPosition(this.field.xPoint),
-        this.calculateYPosition(this.field.yPoint),
+    this.fieldObjectRenderers
+      .filter((renderer) => objects.includes(renderer.fieldObject))
+      .forEach((renderer) =>
+        renderer.draw(
+          this.calculateXPosition(this.field.xPoint),
+          this.calculateYPosition(this.field.yPoint),
+        ),
       );
-    });
   }
 
-  private createObjectRenderer(fieldObject: FieldObject): FieldObjectRenderer {
-    if (fieldObject instanceof ItemGrass)
-      return new ItemGrassRenderer(
-        this.canvas,
-        this.ctx,
-        fieldObject,
-        this.field,
-      );
-    return new FieldObjectRenderer(this.canvas, this.ctx, fieldObject);
+  private createObjectRenderers(): FieldObjectRenderer[] {
+    return this.field.objects.map((fieldObject) => {
+      if (fieldObject instanceof ItemGrass)
+        return new ItemGrassRenderer(
+          this.canvas,
+          this.ctx,
+          fieldObject,
+          this.field,
+        );
+      return new FieldObjectRenderer(this.canvas, this.ctx, fieldObject);
+    });
   }
 
   private calculateXPosition(xPosition: number) {
