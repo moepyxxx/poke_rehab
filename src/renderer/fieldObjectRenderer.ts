@@ -106,12 +106,6 @@ export class ItemGrassRenderer extends FieldObjectRenderer {
       return;
     }
 
-    this.ctx.drawImage(
-      this.fieldObject.image,
-      offsetX ? x - offsetX : x,
-      offsetY ? y - offsetY : y,
-      this.canvas.width / VISIBLE_FIELD_TILE_SIZE_PER_CANVAS,
-      this.canvas.height / VISIBLE_FIELD_TILE_SIZE_PER_CANVAS,
-    );
+    super.draw(offsetX, offsetY);
   }
 }
