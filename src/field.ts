@@ -53,7 +53,7 @@ export class Field {
     switch (event.command) {
       case "above":
         if (this.serif.length > 0) return;
-        if (this.hero.direction !== "above") {
+        if (this.hero.direction !== "above" && this.change === null) {
           this.hero.direction = "above";
           return;
         }
@@ -64,7 +64,7 @@ export class Field {
         return;
       case "below":
         if (this.serif.length > 0) return;
-        if (this.hero.direction !== "below") {
+        if (this.hero.direction !== "below" && this.change === null) {
           this.hero.direction = "below";
           return;
         }
@@ -79,7 +79,7 @@ export class Field {
         return;
       case "left":
         if (this.serif.length > 0) return;
-        if (this.hero.direction !== "left") {
+        if (this.hero.direction !== "left" && this.change === null) {
           this.hero.direction = "left";
           return;
         }
@@ -90,7 +90,7 @@ export class Field {
         return;
       case "right":
         if (this.serif.length > 0) return;
-        if (this.hero.direction !== "right") {
+        if (this.hero.direction !== "right" && this.change === null) {
           this.hero.direction = "right";
           return;
         }
