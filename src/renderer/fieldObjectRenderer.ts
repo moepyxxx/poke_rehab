@@ -47,9 +47,11 @@ export class FieldObjectRenderer extends Renderer {
 }
 
 const SHADOW_FACTOR = 0.5;
+const SHADOW_PROGRESS_ROUND = 30;
 export class ItemGrassRenderer extends FieldObjectRenderer {
   field: Field;
   shadowGrassImage: HTMLCanvasElement;
+  roundedProgress: number = 0;
 
   constructor(
     canvas: HTMLCanvasElement,
@@ -108,10 +110,17 @@ export class ItemGrassRenderer extends FieldObjectRenderer {
           );
           return;
         }
-        const factor =
-          1 - SHADOW_FACTOR * this.fieldObject.animation.progress(timestamp);
+        const roundedProgress =
+          Math.round(
+            this.fieldObject.animation.progress(timestamp) *
+              SHADOW_PROGRESS_ROUND,
+          ) / 10;
 
-        this.shadowGrassImage = this.createShadowGrass(factor);
+        if (this.roundedProgress !== roundedProgress) {
+          const factor = 1 - SHADOW_FACTOR * roundedProgress;
+          this.shadowGrassImage = this.createShadowGrass(factor);
+        }
+
         this.drawShadowGrassImage(
           offsetX ? x - offsetX : x,
           offsetY ? y - offsetY : y,
